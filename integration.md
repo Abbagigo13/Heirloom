@@ -34,4 +34,4 @@ The current contract holds native currency only. ERC-20/stablecoin support is fu
 
 ## Deployment
 
-Hardhat includes an X Layer network entry. No deploy script is present. Never deploy based solely on a successful local mock test; require live precompile probe results, tested constructor parameters, and independent review first.
+Hardhat includes an X Layer network entry. `scripts/deploy-vault.mjs` provides a parameterized deployment path, and `scripts/rehearse-vault.mjs` provides a gated real-signature lifecycle rehearsal. No production deployment or live vault rehearsal has been performed. Never deploy based solely on a successful local mock test; require live precompile probe results, tested constructor parameters, an approved rehearsal, and independent review first.
