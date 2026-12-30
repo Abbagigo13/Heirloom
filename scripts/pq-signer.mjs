@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { readFile, stat, writeFile } from "node:fs/promises";
+import { readFile, stat, unlink, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -10,6 +10,79 @@ export const SDK_COMMIT = "82c58dda7632e152fcd47093e54093a62cacabfe";
 const { AbiCoder, getAddress, getBytes, hexlify, keccak256 } = hardhat.ethers;
 const abiCoder = AbiCoder.defaultAbiCoder();
 const scriptDir = dirname(fileURLToPath(import.meta.url));
+
+const WINDOWS_RESTRICT_ACL_SCRIPT = String.raw`
+$ErrorActionPreference = 'Stop'
+$path = $env:HEIRLOOM_KEY_PATH
+$sid = [System.Security.Principal.WindowsIdentity]::GetCurrent().User
+$acl = Get-Acl -LiteralPath $path
+$acl.SetAccessRuleProtection($true, $false)
+foreach ($rule in @($acl.Access)) {
+  $ruleSid = $rule.IdentityReference.Translate([System.Security.Principal.SecurityIdentifier]).Value
+  if ($ruleSid -ne $sid.Value) { [void]$acl.RemoveAccessRule($rule) }
+}
+$allow = New-Object System.Security.AccessControl.FileSystemAccessRule(
+  $sid,
+  [System.Security.AccessControl.FileSystemRights]::FullControl,
+  [System.Security.AccessControl.AccessControlType]::Allow
+)
+[void]$acl.SetAccessRule($allow)
+Set-Acl -LiteralPath $path -AclObject $acl
+`;
+
+const WINDOWS_READ_ACL_SCRIPT = String.raw`
+$ErrorActionPreference = 'Stop'
+$path = $env:HEIRLOOM_KEY_PATH
+$sid = [System.Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+$acl = Get-Acl -LiteralPath $path
+$access = @($acl.Access | ForEach-Object {
+  [pscustomobject]@{
+    sid = $_.IdentityReference.Translate([System.Security.Principal.SecurityIdentifier]).Value
+    rights = $_.FileSystemRights.ToString()
+    inherited = [bool]$_.IsInherited
+  }
+})
+[pscustomobject]@{ currentSid = $sid; access = $access } | ConvertTo-Json -Depth 4 -Compress
+`;
+
+function runWindowsAclScript(script, filePath) {
+  const encoded = Buffer.from(script, "utf16le").toString("base64");
+  return execFileSync(
+    "powershell.exe",
+    ["-NoProfile", "-NonInteractive", "-EncodedCommand", encoded],
+    {
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+      windowsHide: true,
+      env: { ...process.env, HEIRLOOM_KEY_PATH: filePath }
+    }
+  ).trim();
+}
+
+async function restrictKeyFilePermissions(filePath) {
+  if (process.platform === "win32") {
+    runWindowsAclScript(WINDOWS_RESTRICT_ACL_SCRIPT, filePath);
+  }
+}
+
+async function assertKeyFilePermissions(filePath) {
+  if (process.platform === "win32") {
+    const result = JSON.parse(runWindowsAclScript(WINDOWS_READ_ACL_SCRIPT, filePath));
+    const allowed = result.access.length === 1
+      && result.access[0].sid === result.currentSid
+      && result.access[0].inherited === false
+      && result.access[0].rights === "FullControl";
+    if (!allowed) {
+      throw new Error("Signing-key file permissions must be restricted to its owner");
+    }
+    return;
+  }
+
+  const keyStats = await stat(filePath);
+  if ((keyStats.mode & 0o077) !== 0) {
+    throw new Error("Signing-key file permissions must be restricted to its owner");
+  }
+}
 
 export function ownerDigest(action, fields) {
   const { chainId, vault, epoch, nonce } = fields;
@@ -101,6 +174,10 @@ export async function generateKeyFile(algorithm, outputPath) {
       flag: "wx",
       mode: 0o600
     });
+    await restrictKeyFilePermissions(outputPath);
+  } catch (error) {
+    await unlink(outputPath).catch(() => {});
+    throw error;
   } finally {
     secretKey.fill(0);
   }
@@ -118,10 +195,7 @@ export async function signDigest(algorithm, keyPath, digestHex) {
   const digest = getBytes(digestHex);
   if (digest.length !== 32) throw new Error("Digest must be exactly 32 bytes");
 
-  const keyStats = await stat(keyPath);
-  if ((keyStats.mode & 0o077) !== 0) {
-    throw new Error("Signing-key file permissions must be restricted to its owner");
-  }
+  await assertKeyFilePermissions(keyPath);
   const keyFile = JSON.parse(await readFile(keyPath, "utf8"));
   if (keyFile.algorithm !== algorithm || typeof keyFile.secretKey !== "string") {
     throw new Error("Signing-key file does not match the requested algorithm");

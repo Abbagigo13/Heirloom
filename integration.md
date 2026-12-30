@@ -11,7 +11,7 @@ Target chain: X Layer mainnet, chain ID `196`.
 
 The owner digest and SLH-DSA claim digest are 32 bytes. Expected output is one 32-byte word: integer `1` means valid, `0` means invalid. The contract fails closed on call failure, empty output, wrong output length, or any value other than `1`.
 
-Run `scripts/probe-precompiles.mjs` with `X_LAYER_RPC_URL` before deployment. It first verifies the endpoint's chain ID, then makes valid and altered-message calls for each scheme. The repository has not yet run this probe against a configured live RPC.
+Run `scripts/probe-precompiles.mjs` with `X_LAYER_RPC_URL` before deployment. It first verifies the endpoint's chain ID, then makes valid and altered-message calls for each scheme. The probe completed successfully on December 30, 2026 against `https://rpc.xlayer.tech` at chain ID `196`, block range `79892695`–`79892709`: both schemes accepted valid signatures and rejected altered messages.
 
 ## Pinned JavaScript SDK
 
@@ -25,7 +25,7 @@ The package is ESM and is consumed from a local checkout. The signer checks the 
 
 - **Relayer:** optional; anyone may submit a correctly signed operation. The signed digest, not `msg.sender`, establishes authority.
 - **OKX Wallet PQ features:** optional and not a dependency. Research reported incomplete availability; verify current public support before planning around it.
-- **Web UI:** planned, not implemented. A future UI must never expose or store secret keys in a server-side component and should make chain, vault, payout, delay, and signature intent explicit.
+- **Web UI:** landing page and demo dashboard implemented. No wallet or RPC integration exists yet. A future live UI must never expose or store secret keys in a server-side component and should make chain, vault, payout, delay, and signature intent explicit.
 - **Pump.fun:** research found no confirmed integration requirement. Do not invent a dependency solely from the co-hosted event title.
 
 ## Assets

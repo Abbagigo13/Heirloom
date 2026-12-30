@@ -1,5 +1,5 @@
 Heirloom — Post-Quantum Digital Asset Inheritance Vault
-Status: hardened-mode vault and local PQ signer are implemented; live X Layer verification and security review remain.
+Status: hardened-mode vault, local PQ signer, web prototype, and live X Layer precompile verification are implemented; deployed-contract validation and security review remain.
 Target event: OKX X Layer x Pump.fun Post-Quantum Season hackathon.
 Document date: December 30, 2026.
 Evidence labels used throughout
@@ -139,7 +139,7 @@ Owner withdrawals are scheduled for the challenge period; recipient and amount a
 Software-held PQ keys are weaker than hardware-backed signers. I found no hardware-wallet support for these schemes on X Layer.
 Known gaps: owner ECDSA path in baseline mode, funds at ECDSA addresses before and after the vault, classical chain and bridge.
 The ML-DSA Rust library was reported as unaudited, and I found no audit of the precompile itself.
-Current tests do not exercise signatures against the live chain precompiles. Mock-backed Hardhat tests are not deployment verification or an audit.
+Live precompile probes now exercise both signature schemes against X Layer mainnet. Mock-backed Hardhat tests and the live probe are not deployment verification or an audit.
 14. Testing plan
 Positive
 Valid SLH-DSA claim after the challenge window releases funds to the signed payout address.

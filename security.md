@@ -2,7 +2,7 @@
 
 ## Status
 
-This repository contains an experimental MVP, not an audited or production-ready custody system. Hardhat unit tests use mocked verifiers. Local SDK tests verify real signatures in JavaScript, but live X Layer precompile and deployed-contract behavior remain unverified. Do not deposit valuable assets.
+This repository contains an experimental MVP, not an audited or production-ready custody system. Hardhat unit tests use mocked verifiers. Local SDK tests verify real signatures in JavaScript, and both precompiles were probed live on X Layer mainnet on December 30, 2026. Deployed-contract behavior remains unverified. Do not deposit valuable assets.
 
 ## Trust boundaries and protected assets
 
@@ -53,4 +53,4 @@ The vault removes an ECDSA administrator path from its own contract logic. It do
 
 ## Release gates
 
-Before any real funds: run the live precompile probe against both X Layer addresses; review exact digest and calldata compatibility; test the deployed contract lifecycle; resolve or explicitly accept dependency alerts; obtain an independent smart-contract security review; and publish a clear recovery and risk notice.
+Before any real funds: repeat the live precompile probe after any SDK or precompile change; review exact digest and calldata compatibility through a deployed contract; test the deployed contract lifecycle; resolve or explicitly accept dependency alerts; obtain an independent smart-contract security review; and publish a clear recovery and risk notice.

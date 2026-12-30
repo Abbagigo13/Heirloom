@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { chmod, mkdtemp, rm, stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -99,7 +100,9 @@ test("writes private key files securely and signs digests with them", async () =
   const keyPath = join(directory, "owner.json");
   try {
     const generated = await generateKeyFile("ml-dsa", keyPath);
-    assert.equal((await stat(keyPath)).mode & 0o077, 0);
+    if (process.platform !== "win32") {
+      assert.equal((await stat(keyPath)).mode & 0o077, 0);
+    }
 
     const digest = ownerDigest("check-in", {
       chainId: 196n,
@@ -120,7 +123,14 @@ test("writes private key files securely and signs digests with them", async () =
       true
     );
 
-    await chmod(keyPath, 0o644);
+    if (process.platform === "win32") {
+      execFileSync("icacls", [keyPath, "/grant", "BUILTIN\\Users:(R)"], {
+        stdio: "ignore",
+        windowsHide: true
+      });
+    } else {
+      await chmod(keyPath, 0o644);
+    }
     await assert.rejects(
       signDigest("ml-dsa", keyPath, digest),
       /permissions must be restricted/

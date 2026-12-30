@@ -40,7 +40,7 @@ npm run test:pq
 
 ## Signing key files
 
-The CLI stores keys as JSON files with owner-only permissions (`0600`). It refuses to overwrite an existing file and refuses to sign with a key file whose permissions allow group or other access. Keep keys out of Git; `.heirloom-keys/` is ignored.
+The CLI stores keys as JSON files with owner-only permissions. On POSIX systems it uses mode `0600`; on Windows it replaces the file ACL with a single Full Control entry for the current user. It refuses to overwrite an existing file and refuses to sign with a key file whose permissions allow other users. Keep keys out of Git; `.heirloom-keys/` is ignored.
 
 ```sh
 mkdir -p .heirloom-keys
@@ -78,4 +78,4 @@ Do not put a private-key-bearing RPC URL in shell history or shared logs. The pr
 
 ## Deployment status
 
-There is no deployment script or production deployment procedure yet. Hardhat is configured with an X Layer network entry, but deployment should wait for live precompile verification, reviewed deployment parameters, a tested runbook, and independent contract review. Never use a real owner or heir secret key in tests.
+Live precompile verification completed successfully on December 30, 2026. There is still no deployment script or production deployment procedure. Hardhat is configured with an X Layer network entry, but deployment should wait for reviewed deployment parameters, a deployed-contract rehearsal, a tested runbook, and independent contract review. Never use a real owner or heir secret key in tests.
