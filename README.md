@@ -1,5 +1,5 @@
 Heirloom — Post-Quantum Digital Asset Inheritance Vault
-Status: research and product validation complete; implementation not started.
+Status: research complete; hardened-mode smart-contract implementation started.
 Target event: OKX X Layer x Pump.fun Post-Quantum Season hackathon.
 Document date: December 30, 2026.
 Evidence labels used throughout
