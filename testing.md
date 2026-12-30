@@ -8,6 +8,7 @@
 | Contract unit tests | `npm test` | Deposits, claim lifecycle, mock signature acceptance/rejection, delayed withdrawals, cancellation, and replay checks | Real ML-DSA/SLH-DSA verification |
 | SDK signature tests | `XLAYER_PQC_JS_DIR=/path/to/xlayer-sdk/pqc/js npm run test:pq` | Real local key generation, signing, altered-message rejection, digest binding, SDK calldata encoding, and key-file permissions | On-chain verification or precompile gas |
 | Live precompile probe | `X_LAYER_RPC_URL=... XLAYER_PQC_JS_DIR=... node scripts/probe-precompiles.mjs` | Mainnet chain ID, block range, valid signature accepted, altered message rejected for both precompiles | Contract deployment, vault lifecycle, or full production readiness |
+| Live contract rehearsal | `RUN_XLAYER_REHEARSAL=1 ... npm run test:live` | Deployed vault lifecycle with real ML-DSA/SLH-DSA signatures, transaction receipts, gas, and calldata evidence | Production readiness or security audit |
 
 ## Mock boundary
 
@@ -40,7 +41,7 @@ This verifies direct precompile calls with real SDK-generated signatures. It doe
 
 - Verify owner signature rejection for wrong key, altered message, wrong chain, wrong vault, wrong epoch, and wrong operation.
 - Verify heir signature rejection for wrong key, changed payout, wrong chain, wrong vault, wrong epoch, altered message, and malformed precompile output.
-- Exercise exact `staticcall` calldata layouts through a deployed `HeirloomVault` on X Layer.
+- Run the deployed-contract rehearsal to exercise exact `staticcall` calldata layouts through `HeirloomVault` on X Layer.
 - Test boundary timestamps, claim/withdrawal race behavior, zero or insufficient balances, recipient transfer failures, and adversarial recipient contracts.
 - Measure gas and calldata on the target network; exercise deployment, check-in, claim cancellation, and withdrawal from an end-to-end client.
 - Add CI for compile and unit tests without exposing RPC secrets.

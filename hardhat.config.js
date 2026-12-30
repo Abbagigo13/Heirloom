@@ -1,3 +1,9 @@
+const { existsSync } = require("node:fs");
+const { resolve } = require("node:path");
+
+const envPath = resolve(__dirname, ".env");
+if (existsSync(envPath)) process.loadEnvFile(envPath);
+
 require("@nomicfoundation/hardhat-toolbox");
 const { subtask } = require("hardhat/config");
 const {
