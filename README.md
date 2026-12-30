@@ -7,6 +7,18 @@ Evidence labels used throughout
 [Reported]: stated by a secondary or unrated source; confirm before relying on it.
 [Assumption]: a working assumption not yet validated.
 [Judgment]: the research team's opinion, not a sourced fact.
+
+## Project documentation
+
+- [Product requirements](prd.md)
+- [Setup](setup.md)
+- [Testing](testing.md)
+- [Security](security.md)
+- [Architecture](architecture.md)
+- [Integrations](integration.md)
+- [Coding-agent guidance](agents.md)
+- [Hackathon context](hackathon.md)
+
 1. One-paragraph summary
 Heirloom is a smart-contract vault on X Layer. An owner deposits assets, registers an heir, and sets an inactivity period. If the owner stops checking in, the heir can start a claim, wait through a challenge window, and release the assets by submitting a post-quantum signature (SLH-DSA-SHA2-128s) that X Layer's mainnet precompile verifies. In the recommended hybrid ("hardened mode"), the owner's check-ins and configuration changes use ML-DSA-65 signatures, so the vault has no ordinary ECDSA administrator.
 Honest positioning [Judgment]: the baseline version is time-locked social recovery with a post-quantum heir claim. It is not a quantum-safe vault, because the owner's ECDSA wallet can still drain it. Only the hardened-mode hybrid removes ECDSA authority from the vault itself. Deposits and withdrawals still pass through ECDSA wallets, and the chain, sequencer and bridge remain classical.

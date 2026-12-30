@@ -84,6 +84,13 @@ test("binds owner operation digests to their arguments", () => {
   };
   const original = ownerDigest("withdraw", base);
   assert.notEqual(ownerDigest("withdraw", { ...base, amount: 26n }), original);
+  assert.notEqual(
+    ownerDigest("withdraw", {
+      ...base,
+      to: "0x0000000000000000000000000000000000000056"
+    }),
+    original
+  );
   assert.notEqual(ownerDigest("check-in", base), original);
 });
 
