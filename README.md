@@ -1,5 +1,5 @@
 Heirloom — Post-Quantum Digital Asset Inheritance Vault
-Status: research complete; hardened-mode smart-contract implementation started.
+Status: hardened-mode vault and local PQ signer are implemented; live X Layer verification and security review remain.
 Target event: OKX X Layer x Pump.fun Post-Quantum Season hackathon.
 Document date: December 30, 2026.
 Evidence labels used throughout
@@ -94,12 +94,16 @@ Withdrawals by the owner subject to a delay in hardened mode.
 8. Vault lifecycle
 Suggested real-world defaults [Judgment]: inactivity 90 to 180 days, challenge window 30 days. Competitors use up to six months.
 9. Threat model
-10. Setup (planning checklist, no code yet)
+10. Setup and deployment checklist
 Confirm hackathon rules, deadline and any required integrations on the official page and Telegram.
 Run an eth_call against both precompile addresses on X Layer mainnet (chain ID 196). Confirm a known-valid SLH-DSA signature returns 1 and an altered one returns 0.
 Clone https://github.com/okx/xlayer-sdk and pin the commit containing pqc/js (82c58dda7632e152fcd47093e54093a62cacabfe was referenced in research).
-Use Node 24.8+ for ML-DSA features.
-Choose a contract toolchain. Note that standard local dev nodes likely lack the precompile [Assumption]; plan a fork, a testnet, or a mock for unit tests.
+Use Node 20.19+ for the pinned SDK (Node 24.8+ was reported as needed by the separate wallet SDK).
+From the SDK checkout, run `npm ci --omit=dev` in `pqc/js` to install its pinned runtime dependencies.
+The `scripts/pq-signer.mjs` CLI creates key files with mode 0600, builds canonical operation digests, and signs 32-byte digests. Set `XLAYER_PQC_JS_DIR` to the `pqc/js` directory of the pinned SDK checkout before running it. The CLI refuses any SDK commit other than the pinned revision.
+Example: `mkdir -p .heirloom-keys`, then `XLAYER_PQC_JS_DIR=/path/to/xlayer-sdk/pqc/js node scripts/pq-signer.mjs generate ml-dsa .heirloom-keys/owner.json`. Use `digest check-in <chain-id> <vault> <epoch> <nonce>` to build the signed digest and `sign ml-dsa .heirloom-keys/owner.json <digest>` to sign it. SLH-DSA uses the same commands with `slh-dsa`.
+Run `npm test` for mock-backed contract tests and `XLAYER_PQC_JS_DIR=/path/to/xlayer-sdk/pqc/js npm run test:pq` for real local signature generation, verification, and calldata encoding.
+The Hardhat local node uses mocked precompiles; run `XLAYER_PQC_JS_DIR=/path/to/xlayer-sdk/pqc/js X_LAYER_RPC_URL=<mainnet-rpc> node scripts/probe-precompiles.mjs` to verify both real precompiles accept valid signatures and reject altered messages before deployment.
 Fund a deployer wallet with OKB for gas on mainnet.
 Decide the demo asset (native OKB or a stablecoin). Verify the token address from official sources; do not guess it.
 11. Implementation plan
@@ -118,9 +122,11 @@ Single-use claim IDs and an epoch counter.
 Treat any precompile response other than a 32-byte value of 1 as failure, including empty output.
 Hedged signing is the default in the SDK; deterministic signing is available.
 Store key hashes, not full 1,952-byte ML-DSA keys; supply the key at call time.
+Owner withdrawals are scheduled for the challenge period; recipient and amount are fixed, the owner can cancel with a fresh ML-DSA signature, and an eligible heir claim cancels an unexecuted withdrawal.
 Software-held PQ keys are weaker than hardware-backed signers. I found no hardware-wallet support for these schemes on X Layer.
 Known gaps: owner ECDSA path in baseline mode, funds at ECDSA addresses before and after the vault, classical chain and bridge.
 The ML-DSA Rust library was reported as unaudited, and I found no audit of the precompile itself.
+Current tests do not exercise signatures against the live chain precompiles. Mock-backed Hardhat tests are not deployment verification or an audit.
 14. Testing plan
 Positive
 Valid SLH-DSA claim after the challenge window releases funds to the signed payout address.

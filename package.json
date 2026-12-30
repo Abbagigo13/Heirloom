@@ -4,7 +4,8 @@
   "private": true,
   "scripts": {
     "build": "hardhat compile",
-    "test": "hardhat test"
+    "test": "hardhat test",
+    "test:pq": "node --test scripts/pq-signer.test.mjs"
   },
   "devDependencies": {
     "@nomicfoundation/hardhat-toolbox": "5.0.0",

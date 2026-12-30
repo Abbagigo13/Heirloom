@@ -21,7 +21,16 @@ contract HeirloomVault {
         uint64 epoch;
     }
 
+    struct Withdrawal {
+        bool active;
+        uint64 scheduledAt;
+        uint64 nonce;
+        address payable to;
+        uint256 amount;
+    }
+
     Claim public activeClaim;
+    Withdrawal public pendingWithdrawal;
     mapping(uint64 => bool) public consumedOwnerNonces;
     mapping(uint64 => bool) public consumedClaimIds;
 
@@ -31,15 +40,19 @@ contract HeirloomVault {
     event ClaimCancelled(uint64 indexed claimId);
     event Claimed(uint64 indexed claimId, address indexed payout, uint256 amount);
     event HeirChanged(bytes32 indexed previousHash, bytes32 indexed newHash);
-    event Withdrawn(address indexed to, uint256 amount);
+    event WithdrawalScheduled(uint64 indexed nonce, address indexed to, uint256 amount, uint64 executeAfter);
+    event WithdrawalCancelled(uint64 indexed nonce);
+    event Withdrawn(uint64 indexed nonce, address indexed to, uint256 amount);
 
     error InvalidOwnerSignature();
     error InvalidHeirSignature();
     error ClaimAlreadyActive();
     error ClaimNotActive();
+    error WithdrawalAlreadyPending();
+    error WithdrawalNotPending();
     error VaultInactive();
-    error ChallengeWindowNotComplete();
     error ChallengeWindowActive();
+    error WithdrawalDelayActive();
     error ClaimReplay();
     error InvalidAmount();
     error TransferFailed();
@@ -142,6 +155,8 @@ contract HeirloomVault {
         uint64 nonce
     ) external {
         if (to == address(0) || amount == 0 || amount > address(this).balance) revert InvalidAmount();
+        if (activeClaim.active) revert ClaimAlreadyActive();
+        if (pendingWithdrawal.active) revert WithdrawalAlreadyPending();
         if (consumedOwnerNonces[nonce]) revert ClaimReplay();
 
         bytes32 digest = keccak256(
@@ -158,9 +173,54 @@ contract HeirloomVault {
         _verifyOwner(ownerPublicKey, ownerSignature, digest);
         consumedOwnerNonces[nonce] = true;
 
-        (bool success,) = to.call{value: amount}("");
+        uint64 scheduledAt = uint64(block.timestamp);
+        pendingWithdrawal = Withdrawal({
+            active: true,
+            scheduledAt: scheduledAt,
+            nonce: nonce,
+            to: to,
+            amount: amount
+        });
+        emit WithdrawalScheduled(nonce, to, amount, scheduledAt + challengePeriod);
+    }
+
+    function cancelWithdrawal(
+        bytes calldata ownerPublicKey,
+        bytes calldata ownerSignature,
+        uint64 nonce
+    ) external {
+        Withdrawal memory withdrawal = pendingWithdrawal;
+        if (!withdrawal.active) revert WithdrawalNotPending();
+        if (consumedOwnerNonces[nonce]) revert ClaimReplay();
+
+        bytes32 digest = keccak256(
+            abi.encode(
+                "Heirloom:cancel-withdrawal",
+                block.chainid,
+                address(this),
+                epoch,
+                nonce,
+                withdrawal.nonce
+            )
+        );
+        _verifyOwner(ownerPublicKey, ownerSignature, digest);
+        consumedOwnerNonces[nonce] = true;
+        delete pendingWithdrawal;
+        emit WithdrawalCancelled(withdrawal.nonce);
+    }
+
+    function executeWithdrawal() external {
+        Withdrawal memory withdrawal = pendingWithdrawal;
+        if (!withdrawal.active) revert WithdrawalNotPending();
+        if (activeClaim.active) revert ClaimAlreadyActive();
+        if (uint64(block.timestamp) < withdrawal.scheduledAt + challengePeriod) {
+            revert WithdrawalDelayActive();
+        }
+
+        delete pendingWithdrawal;
+        (bool success,) = withdrawal.to.call{value: withdrawal.amount}("");
         if (!success) revert TransferFailed();
-        emit Withdrawn(to, amount);
+        emit Withdrawn(withdrawal.nonce, withdrawal.to, withdrawal.amount);
     }
 
     function startClaim(
@@ -190,6 +250,10 @@ contract HeirloomVault {
         _verifyHeir(heirPublicKey, heirSignature, digest);
         consumedClaimIds[claimId] = true;
 
+        if (pendingWithdrawal.active) {
+            emit WithdrawalCancelled(pendingWithdrawal.nonce);
+            delete pendingWithdrawal;
+        }
         activeClaim = Claim({
             active: true,
             startedAt: uint64(block.timestamp),

@@ -113,6 +113,89 @@ describe("HeirloomVault", function () {
     );
   });
 
+  it("delays owner withdrawals and pays only the signed amount and recipient", async function () {
+    const fixture = await deployFixture();
+    const { vault, owner, heir, ownerKey, ownerSignature } = fixture;
+    const amount = ethers.parseEther("0.4");
+    const heirBalanceBefore = await ethers.provider.getBalance(heir.address);
+
+    await vault.deposit({ value: ethers.parseEther("1") });
+    await expect(
+      vault.withdraw(heir.address, amount, ownerKey, ownerSignature, 12)
+    ).to.emit(vault, "WithdrawalScheduled");
+
+    const pending = await vault.pendingWithdrawal();
+    expect(pending.active).to.equal(true);
+    expect(pending.to).to.equal(heir.address);
+    expect(pending.amount).to.equal(amount);
+    expect(await ethers.provider.getBalance(await vault.getAddress())).to.equal(
+      ethers.parseEther("1")
+    );
+
+    await expect(
+      vault.connect(owner).executeWithdrawal()
+    ).to.be.revertedWithCustomError(vault, "WithdrawalDelayActive");
+
+    await time.increase(30 * 24 * 60 * 60);
+    await expect(vault.connect(owner).executeWithdrawal())
+      .to.emit(vault, "Withdrawn")
+      .withArgs(12, heir.address, amount);
+    expect(await ethers.provider.getBalance(heir.address)).to.equal(
+      heirBalanceBefore + amount
+    );
+    expect((await vault.pendingWithdrawal()).active).to.equal(false);
+    expect(await ethers.provider.getBalance(await vault.getAddress())).to.equal(
+      ethers.parseEther("0.6")
+    );
+  });
+
+  it("allows an owner-signed cancellation during the withdrawal delay", async function () {
+    const fixture = await deployFixture();
+    const { vault, ownerKey, ownerSignature, heir } = fixture;
+
+    await vault.deposit({ value: ethers.parseEther("1") });
+    await vault.withdraw(
+      heir.address,
+      ethers.parseEther("1"),
+      ownerKey,
+      ownerSignature,
+      20
+    );
+    await expect(
+      vault.cancelWithdrawal(ownerKey, ownerSignature, 21)
+    ).to.emit(vault, "WithdrawalCancelled").withArgs(20);
+
+    expect((await vault.pendingWithdrawal()).active).to.equal(false);
+    await time.increase(31 * 24 * 60 * 60);
+    await expect(
+      vault.executeWithdrawal()
+    ).to.be.revertedWithCustomError(vault, "WithdrawalNotPending");
+  });
+
+  it("lets a valid heir claim supersede a pending owner withdrawal after inactivity", async function () {
+    const fixture = await deployFixture();
+    const { vault, ownerKey, ownerSignature, heir } = fixture;
+
+    await vault.deposit({ value: ethers.parseEther("1") });
+    await time.increase(91 * 24 * 60 * 60);
+    await vault.withdraw(
+      heir.address,
+      ethers.parseEther("1"),
+      ownerKey,
+      ownerSignature,
+      30
+    );
+
+    await expect(
+      vault.startClaim(31, heir.address, fixture.heirKey, fixture.heirSignature)
+    ).to.emit(vault, "WithdrawalCancelled").withArgs(30);
+    expect((await vault.pendingWithdrawal()).active).to.equal(false);
+
+    await time.increase(31 * 24 * 60 * 60);
+    await expect(vault.claim(31)).to.emit(vault, "Claimed");
+    expect(await ethers.provider.getBalance(await vault.getAddress())).to.equal(0);
+  });
+
   it("rejects a consumed claim ID", async function () {
     const fixture = await deployFixture();
     await fixture.vault.deposit({ value: ethers.parseEther("1") });
