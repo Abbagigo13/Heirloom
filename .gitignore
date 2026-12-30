@@ -4,3 +4,5 @@ cache/
 coverage/
 *.bin
 .heirloom-keys/
+.env
+.env.local
