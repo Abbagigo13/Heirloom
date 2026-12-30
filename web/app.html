@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#1b1a18">
+  <meta name="description" content="Heirloom dashboard prototype for managing a post-quantum inheritance vault.">
+  <title>Dashboard — Heirloom</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="app.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#dashboard-content">Skip to content</a>
+  <svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+    <symbol id="i-vault" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="12" cy="12" r="4"/><path d="M12 8v8M8 12h8"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="8" r="5"/><path d="m11.5 11.5 9 9M16 16l3-3M19 19l3-3"/></symbol>
+    <symbol id="i-activity" viewBox="0 0 24 24"><path d="M3 12h4l3 8 4-16 3 8h4"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2.8 2.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6v.2h-4V21a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1L4.2 17l.1-.1a1.7 1.7 0 0 0 .3-1.9A1.7 1.7 0 0 0 3 14H2.8v-4H3a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9L4.2 7 7 4.2l.1.1A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.6v-.2h4V3a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1L19.8 7l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.6 1h.2v4H21a1.7 1.7 0 0 0-1.6 1Z"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 20 6v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3Z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 3h7v7M21 3l-9 9M10 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  </svg>
+
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Dashboard navigation">
+      <a class="brand" href="index.html" aria-label="Heirloom home">
+        <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 35 11.5v17L20 37 5 28.5v-17L20 3Z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M13 14h14M20 14v13M13 20h14" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+        <span>heirloom</span>
+      </a>
+      <div class="workspace-card">
+        <span class="workspace-icon">H</span>
+        <div><strong>Demo workspace</strong><small>Local browser only</small></div>
+        <span class="status-dot"></span>
+      </div>
+      <nav class="side-nav" aria-label="Primary">
+        <p>Workspace</p>
+        <a href="#overview" data-view="overview" class="is-active" aria-current="page"><svg><use href="#i-grid"/></svg>Overview</a>
+        <a href="#vault" data-view="vault"><svg><use href="#i-vault"/></svg>Vault</a>
+        <a href="#heir" data-view="heir"><svg><use href="#i-key"/></svg>Heir</a>
+        <a href="#activity" data-view="activity"><svg><use href="#i-activity"/></svg>Activity</a>
+        <p>Preferences</p>
+        <a href="#settings" data-view="settings"><svg><use href="#i-settings"/></svg>Settings</a>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="sidebar-security"><svg><use href="#i-shield"/></svg><div><strong>Hardened mode</strong><span>No ECDSA admin path</span></div></div>
+        <a class="sidebar-user" href="#settings"><span class="avatar">OW</span><div><strong>Owner</strong><small>Demo identity</small></div><svg><use href="#i-settings"/></svg></a>
+      </div>
+    </aside>
+
+    <div class="app-main">
+      <header class="topbar">
+        <div class="topbar-title">
+          <button class="icon-button menu-button" id="menu-button" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="sidebar"><svg><use href="#i-menu"/></svg></button>
+          <div><span>Workspace</span><strong id="page-title">Overview</strong></div>
+        </div>
+        <div class="topbar-actions">
+          <span class="demo-badge"><span></span>Demo mode</span>
+          <a class="icon-button" href="docs.html" aria-label="Open documentation overview" title="Documentation"><svg><use href="#i-external"/></svg></a>
+          <div class="notification-wrap">
+            <button class="icon-button" id="notification-button" type="button" aria-label="Notifications" aria-expanded="false" aria-controls="notification-panel"><svg><use href="#i-bell"/></svg><i id="notification-dot"></i></button>
+            <section class="notification-panel" id="notification-panel" aria-label="Notifications" hidden>
+              <div class="notification-head"><strong>Notifications</strong><button id="mark-read" type="button">Mark all read</button></div>
+              <div class="notification-item"><span class="notice-icon"><svg><use href="#i-shield"/></svg></span><div><strong>Demo workspace ready</strong><p>Explore the vault lifecycle without connecting a wallet.</p><small>Just now</small></div></div>
+              <div class="notification-item"><span class="notice-icon"><svg><use href="#i-clock"/></svg></span><div><strong>Live integration pending</strong><p>On-chain reads and transaction signing are not enabled.</p><small>Project status</small></div></div>
+            </section>
+          </div>
+          <span class="avatar topbar-avatar" aria-label="Owner demo account">OW</span>
+        </div>
+      </header>
+
+      <main id="dashboard-content" class="dashboard-content" tabindex="-1">
+        <div class="demo-notice"><svg><use href="#i-shield"/></svg><p><strong>You're in demo mode.</strong> Changes are stored in this browser. No wallet, network, or real assets are connected.</p><a href="#settings">Manage demo data</a></div>
+
+        <section class="view is-active" id="view-overview" aria-labelledby="overview-title">
+          <div class="page-heading">
+            <div><p class="eyebrow">Vault overview</p><h1 id="overview-title">Your legacy, at a glance.</h1><p>Monitor protection, review the lifecycle, and keep your inheritance plan current.</p></div>
+            <a class="button button-dark" href="#vault">Open vault <svg><use href="#i-arrow"/></svg></a>
+          </div>
+          <div class="stats-grid">
+            <article class="stat-card"><div class="stat-top"><span>Vault status</span><svg><use href="#i-shield"/></svg></div><strong id="overview-status">Protected</strong><small id="overview-status-note">Owner is checking in</small></article>
+            <article class="stat-card"><div class="stat-top"><span>Vault balance</span><svg><use href="#i-vault"/></svg></div><strong id="overview-balance">2.40 OKB</strong><small>Native asset · Demo balance</small></article>
+            <article class="stat-card"><div class="stat-top"><span>Next check-in</span><svg><use href="#i-clock"/></svg></div><strong id="overview-countdown">90 days</strong><small id="overview-countdown-note">Inactivity window</small></article>
+            <article class="stat-card"><div class="stat-top"><span>Registered heir</span><svg><use href="#i-key"/></svg></div><strong id="overview-heir">1 heir</strong><small id="overview-heir-name">Alex Morgan</small></article>
+          </div>
+          <div class="overview-grid">
+            <article class="panel lifecycle-panel">
+              <div class="panel-head"><div><p class="eyebrow">Lifecycle</p><h2>Vault protection</h2></div><span class="status-badge" id="lifecycle-badge">Protected</span></div>
+              <div class="lifecycle-hero"><div><span>Current state</span><strong id="lifecycle-status">Protected</strong></div><div class="lifecycle-day"><span>Simulation day</span><strong id="lifecycle-day">01</strong></div></div>
+              <div class="lifecycle-steps" aria-label="Vault lifecycle progress">
+                <div class="is-active" data-lifecycle-step="0"><span>01</span><strong>Protected</strong><small>Owner active</small></div>
+                <div data-lifecycle-step="1"><span>02</span><strong>Inactive</strong><small>Window elapsed</small></div>
+                <div data-lifecycle-step="2"><span>03</span><strong>Claimed</strong><small>Challenge open</small></div>
+                <div data-lifecycle-step="3"><span>04</span><strong>Released</strong><small>Heir paid</small></div>
+              </div>
+              <div class="progress-track"><span id="lifecycle-progress"></span></div>
+              <p class="lifecycle-help" id="lifecycle-help">The owner is active. The heir cannot start a claim yet.</p>
+              <div class="panel-actions">
+                <button class="button button-ember" id="lifecycle-primary" type="button">Advance 90 days <svg><use href="#i-arrow"/></svg></button>
+                <button class="button button-outline" id="overview-checkin" type="button" hidden><svg><use href="#i-reset"/></svg>Owner checks in</button>
+                <button class="button button-quiet" id="overview-reset" type="button">Reset demo</button>
+              </div>
+            </article>
+            <div class="overview-side">
+              <article class="panel action-panel"><p class="eyebrow">Next action</p><h3 id="next-action-title">Keep your vault active</h3><p id="next-action-text">Check in before the inactivity window closes to reset the timer.</p><a href="#vault" class="text-link">Go to vault <svg><use href="#i-arrow"/></svg></a></article>
+              <article class="panel security-panel"><div class="panel-head"><h3>Security posture</h3><svg><use href="#i-shield"/></svg></div><ul><li><span>Owner signature</span><strong>ML-DSA-65</strong></li><li><span>Heir signature</span><strong>SLH-DSA</strong></li><li><span>Admin path</span><strong>None</strong></li><li><span>Replay protection</span><strong>Enabled</strong></li></ul></article>
+            </div>
+          </div>
+          <article class="panel activity-preview">
+            <div class="panel-head"><div><p class="eyebrow">Recent activity</p><h2>Vault timeline</h2></div><a class="text-link" href="#activity">View all <svg><use href="#i-arrow"/></svg></a></div>
+            <div id="overview-activity" class="activity-preview-list"></div>
+          </article>
+        </section>
+
+        <section class="view" id="view-vault" aria-labelledby="vault-title" hidden>
+          <div class="page-heading">
+            <div><p class="eyebrow">Vault</p><h1 id="vault-title">Manage protection.</h1><p>Review vault parameters, add demo funds, and schedule owner withdrawals.</p></div>
+            <span class="status-badge" id="vault-status">Protected</span>
+          </div>
+          <div class="vault-grid">
+            <article class="panel details-panel">
+              <div class="panel-head"><div><p class="eyebrow">Contract preview</p><h2>Vault details</h2></div><svg><use href="#i-vault"/></svg></div>
+              <dl class="detail-list">
+                <div><dt>Network</dt><dd>X Layer · Chain 196</dd></div>
+                <div><dt>Contract</dt><dd><code>0x71C7…8976F</code><small>Sample address</small></dd></div>
+                <div><dt>Owner key hash</dt><dd><code id="vault-owner-hash">0x8f4d…21a9</code></dd></div>
+                <div><dt>Inactivity period</dt><dd>90 days</dd></div>
+                <div><dt>Challenge period</dt><dd>30 days</dd></div>
+                <div><dt>Current epoch</dt><dd id="vault-epoch">1</dd></div>
+                <div><dt>Last check-in</dt><dd id="vault-last-checkin">Day 01</dd></div>
+              </dl>
+              <div class="inline-note"><svg><use href="#i-shield"/></svg><p>Demo parameters only. Production values require security review and live-chain validation.</p></div>
+            </article>
+
+            <article class="panel form-panel">
+              <div class="panel-head"><div><p class="eyebrow">Owner action</p><h2>Add funds</h2></div><svg><use href="#i-plus"/></svg></div>
+              <p class="panel-copy">Simulate a native-asset deposit. This updates the local demo balance and activity timeline.</p>
+              <form id="deposit-form" novalidate>
+                <label for="deposit-amount">Amount</label>
+                <div class="input-group"><input id="deposit-amount" name="amount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="0.00" autocomplete="off"><span>OKB</span></div>
+                <p class="field-error" id="deposit-error" role="alert"></p>
+                <button class="button button-dark full-width" type="submit">Simulate deposit <svg><use href="#i-arrow"/></svg></button>
+              </form>
+            </article>
+
+            <article class="panel form-panel">
+              <div class="panel-head"><div><p class="eyebrow">Owner action</p><h2>Schedule withdrawal</h2></div><svg><use href="#i-arrow"/></svg></div>
+              <p class="panel-copy">Fix a recipient and amount. Execution remains blocked during the challenge period.</p>
+              <form id="withdrawal-form" novalidate>
+                <label for="withdrawal-to">Recipient address</label>
+                <input id="withdrawal-to" name="recipient" type="text" autocomplete="off" spellcheck="false" placeholder="0x…">
+                <label for="withdrawal-amount">Amount</label>
+                <div class="input-group"><input id="withdrawal-amount" name="amount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="0.00" autocomplete="off"><span>OKB</span></div>
+                <p class="field-error" id="withdrawal-error" role="alert"></p>
+                <button class="button button-outline full-width" type="submit">Schedule withdrawal <svg><use href="#i-clock"/></svg></button>
+              </form>
+            </article>
+
+            <article class="panel pending-panel" id="pending-withdrawal-card" hidden>
+              <div class="panel-head"><div><p class="eyebrow">Pending</p><h2>Owner withdrawal</h2></div><svg><use href="#i-clock"/></svg></div>
+              <dl class="detail-list compact"><div><dt>Recipient</dt><dd><code id="pending-to">—</code></dd></div><div><dt>Amount</dt><dd id="pending-amount">—</dd></div><div><dt>Execute after</dt><dd id="pending-after">—</dd></div></dl>
+              <div class="panel-actions"><button class="button button-dark" id="execute-withdrawal" type="button">Execute withdrawal</button><button class="button button-quiet" id="cancel-withdrawal" type="button">Cancel</button></div>
+            </article>
+          </div>
+        </section>
+
+        <section class="view" id="view-heir" aria-labelledby="heir-title" hidden>
+          <div class="page-heading">
+            <div><p class="eyebrow">Heir</p><h1 id="heir-title">Name the next chapter.</h1><p>Review the registered heir and update the demo commitment when no claim is active.</p></div>
+            <span class="status-badge" id="heir-status">Registered</span>
+          </div>
+          <div class="heir-grid">
+            <article class="panel heir-profile">
+              <div class="heir-profile-top"><span class="heir-avatar">AM</span><div><p class="eyebrow">Registered heir</p><h2 id="heir-profile-name">Alex Morgan</h2><span class="subtle-badge">SLH-DSA key</span></div></div>
+              <dl class="detail-list"><div><dt>Public key hash</dt><dd><code id="heir-key-hash">0x7a9c…c42e</code></dd></div><div><dt>Payout address</dt><dd><code id="heir-payout">0x3d2b…9f10</code></dd></div><div><dt>Claim state</dt><dd id="heir-claim-state">No active claim</dd></div></dl>
+              <div class="inline-note warning"><svg><use href="#i-key"/></svg><p>The heir must protect the SLH-DSA secret key. There is no admin recovery path if it is lost.</p></div>
+            </article>
+            <article class="panel form-panel">
+              <div class="panel-head"><div><p class="eyebrow">Owner action</p><h2>Replace heir</h2></div><svg><use href="#i-key"/></svg></div>
+              <p class="panel-copy">Changes are blocked during an active claim. In production, this action requires an owner ML-DSA signature.</p>
+              <form id="heir-form" novalidate>
+                <label for="heir-name">Heir name</label>
+                <input id="heir-name" name="name" type="text" autocomplete="off" placeholder="Heir name">
+                <label for="heir-hash">Public key hash</label>
+                <input id="heir-hash" name="keyHash" type="text" autocomplete="off" spellcheck="false" placeholder="0x… 64 hex characters">
+                <label for="heir-address">Payout address</label>
+                <input id="heir-address" name="payout" type="text" autocomplete="off" spellcheck="false" placeholder="0x…">
+                <p class="field-error" id="heir-error" role="alert"></p>
+                <button class="button button-dark full-width" type="submit">Update heir <svg><use href="#i-arrow"/></svg></button>
+              </form>
+            </article>
+            <article class="panel backup-panel">
+              <div class="panel-head"><div><p class="eyebrow">Key custody</p><h2>Backup checklist</h2></div><svg><use href="#i-shield"/></svg></div>
+              <ul class="check-list large"><li>Store the heir key on a protected device</li><li>Maintain a separately secured offline backup</li><li>Test the claim flow with disposable keys</li><li>Never paste secret keys into this dashboard</li></ul>
+              <a class="text-link" href="../security.md" target="_blank" rel="noreferrer">Read key-management guidance <svg><use href="#i-external"/></svg></a>
+            </article>
+          </div>
+        </section>
+
+        <section class="view" id="view-activity" aria-labelledby="activity-title" hidden>
+          <div class="page-heading">
+            <div><p class="eyebrow">Activity</p><h1 id="activity-title">Every action, recorded.</h1><p>A local audit trail of the demo vault lifecycle and owner actions.</p></div>
+            <button class="button button-outline" id="export-activity" type="button">Export JSON <svg><use href="#i-arrow"/></svg></button>
+          </div>
+          <article class="panel activity-panel">
+            <div class="activity-toolbar"><div class="filter-tabs" role="group" aria-label="Filter activity"><button class="is-active" data-filter="all" type="button">All</button><button data-filter="deposit" type="button">Deposits</button><button data-filter="checkin" type="button">Check-ins</button><button data-filter="claim" type="button">Claims</button><button data-filter="withdrawal" type="button">Withdrawals</button></div><span id="activity-count">0 events</span></div>
+            <div class="activity-table" role="table" aria-label="Vault activity">
+              <div class="activity-row activity-table-head" role="row"><span role="columnheader">Event</span><span role="columnheader">Details</span><span role="columnheader">Day</span><span role="columnheader">Status</span></div>
+              <div id="activity-body" role="rowgroup"></div>
+            </div>
+            <div class="empty-state" id="activity-empty" hidden><svg><use href="#i-activity"/></svg><h3>No events yet</h3><p>Activity matching this filter will appear here.</p></div>
+          </article>
+        </section>
+
+        <section class="view" id="view-settings" aria-labelledby="settings-title" hidden>
+          <div class="page-heading">
+            <div><p class="eyebrow">Settings</p><h1 id="settings-title">Make the demo yours.</h1><p>Control local preferences and reset the prototype whenever you want.</p></div>
+          </div>
+          <div class="settings-grid">
+            <article class="panel">
+              <div class="panel-head"><div><p class="eyebrow">Preferences</p><h2>Dashboard</h2></div><svg><use href="#i-settings"/></svg></div>
+              <form id="preferences-form">
+                <label class="toggle-row"><span><strong>Demo notifications</strong><small>Show local status messages in the notification panel.</small></span><input id="pref-notifications" type="checkbox"><i></i></label>
+                <label class="toggle-row"><span><strong>Lifecycle guidance</strong><small>Show explanatory text beneath the vault lifecycle.</small></span><input id="pref-guidance" type="checkbox"><i></i></label>
+                <button class="button button-dark" type="submit">Save preferences</button>
+              </form>
+            </article>
+            <article class="panel docs-panel">
+              <div class="panel-head"><div><p class="eyebrow">Project</p><h2>Documentation</h2></div><svg><use href="#i-external"/></svg></div>
+              <a href="docs.html"><span>Documentation overview<small>Start with the product, lifecycle, and architecture</small></span><svg><use href="#i-arrow"/></svg></a>
+              <a href="../README.md" target="_blank" rel="noreferrer"><span>Project brief<small>Overview, status, and limitations</small></span><svg><use href="#i-external"/></svg></a>
+              <a href="../architecture.md" target="_blank" rel="noreferrer"><span>Architecture<small>Contract and signature boundaries</small></span><svg><use href="#i-external"/></svg></a>
+              <a href="../security.md" target="_blank" rel="noreferrer"><span>Security notes<small>Threat model and release gates</small></span><svg><use href="#i-external"/></svg></a>
+              <a href="../setup.md" target="_blank" rel="noreferrer"><span>Setup guide<small>Local signing and precompile probe</small></span><svg><use href="#i-external"/></svg></a>
+            </article>
+            <article class="panel danger-panel">
+              <div class="panel-head"><div><p class="eyebrow">Demo data</p><h2>Reset workspace</h2></div><svg><use href="#i-reset"/></svg></div>
+              <p class="panel-copy">Restore the original sample vault, heir, balance, and activity history. This only affects this browser.</p>
+              <button class="button button-danger" id="settings-reset" type="button">Reset all demo data</button>
+            </article>
+            <article class="panel boundary-panel">
+              <div class="panel-head"><div><p class="eyebrow">Integration boundary</p><h2>Not connected yet</h2></div><svg><use href="#i-shield"/></svg></div>
+              <ul class="check-list"><li>No wallet connection</li><li>No RPC or contract reads</li><li>No signature generation</li><li>No real transaction submission</li></ul>
+              <p class="panel-copy">These capabilities remain blocked until live X Layer verification and deployment are complete.</p>
+            </article>
+          </div>
+        </section>
+      </main>
+      <footer class="app-footer">
+        <div><span>© 2026 Heirloom contributors</span><nav aria-label="Footer"><a href="docs.html">Documentation</a><a href="https://github.com/Abbagigo13/Heirloom" target="_blank" rel="noreferrer">GitHub ↗</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="copyright.html">Copyright</a></nav></div>
+      </footer>
+    </div>
+  </div>
+
+  <div class="sidebar-overlay" id="sidebar-overlay" hidden></div>
+  <dialog class="confirm-dialog" id="confirm-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-text">
+    <form method="dialog">
+      <div class="dialog-icon"><svg><use href="#i-shield"/></svg></div>
+      <p class="eyebrow">Confirm action</p>
+      <h2 id="confirm-title">Are you sure?</h2>
+      <p id="confirm-text"></p>
+      <div class="dialog-actions"><button class="button button-outline" value="cancel">Cancel</button><button class="button button-ember" id="confirm-button" value="confirm">Confirm</button></div>
+    </form>
+  </dialog>
+  <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="false"></div>
+</body>
+</html>

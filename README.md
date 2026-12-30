@@ -11,6 +11,7 @@ Evidence labels used throughout
 ## Project documentation
 
 - [Product requirements](prd.md)
+- [Landing page and lifecycle prototype](web/README.md)
 - [Setup](setup.md)
 - [Testing](testing.md)
 - [Security](security.md)
