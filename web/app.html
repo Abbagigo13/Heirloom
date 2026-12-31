@@ -134,14 +134,14 @@
               <div class="panel-head"><div><p class="eyebrow">Contract preview</p><h2>Vault details</h2></div><svg><use href="#i-vault"/></svg></div>
               <dl class="detail-list">
                 <div><dt>Network</dt><dd>X Layer · Chain 196</dd></div>
-                <div><dt>Contract</dt><dd><code>0x71C7…8976F</code><small>Sample address</small></dd></div>
+                <div><dt>Contract</dt><dd>None (simulation)<small><a href="live.html">See the live vault</a></small></dd></div>
                 <div><dt>Owner key hash</dt><dd><code id="vault-owner-hash">0x8f4d…21a9</code></dd></div>
                 <div><dt>Inactivity period</dt><dd>90 days</dd></div>
                 <div><dt>Challenge period</dt><dd>30 days</dd></div>
                 <div><dt>Current epoch</dt><dd id="vault-epoch">1</dd></div>
                 <div><dt>Last check-in</dt><dd id="vault-last-checkin">Day 01</dd></div>
               </dl>
-              <div class="inline-note"><svg><use href="#i-shield"/></svg><p>Demo parameters only. Production values require security review and live-chain validation.</p></div>
+              <div class="inline-note"><svg><use href="#i-shield"/></svg><p>Demo values only. The live vault page shows real on-chain data.</p></div>
             </article>
 
             <article class="panel form-panel">
@@ -184,7 +184,7 @@
           <div class="heir-grid">
             <article class="panel heir-profile">
               <div class="heir-profile-top"><span class="heir-avatar">AM</span><div><p class="eyebrow">Registered heir</p><h2 id="heir-profile-name">Alex Morgan</h2><span class="subtle-badge">SLH-DSA key</span></div></div>
-              <dl class="detail-list"><div><dt>Public key hash</dt><dd><code id="heir-key-hash">0x7a9c…c42e</code></dd></div><div><dt>Payout address</dt><dd><code id="heir-payout">0x3d2b…9f10</code></dd></div><div><dt>Claim state</dt><dd id="heir-claim-state">No active claim</dd></div></dl>
+              <dl class="detail-list"><div><dt>Public key hash</dt><dd><code id="heir-key-hash">0x7a9c…c42e</code></dd></div><div><dt>Payout address</dt><dd><code id="heir-payout">Chosen when a claim is signed</code></dd></div><div><dt>Claim state</dt><dd id="heir-claim-state">No active claim</dd></div></dl>
               <div class="inline-note warning"><svg><use href="#i-key"/></svg><p>The heir must protect the SLH-DSA secret key. There is no admin recovery path if it is lost.</p></div>
             </article>
             <article class="panel form-panel">
@@ -195,8 +195,6 @@
                 <input id="heir-name" name="name" type="text" autocomplete="off" placeholder="Heir name">
                 <label for="heir-hash">Public key hash</label>
                 <input id="heir-hash" name="keyHash" type="text" autocomplete="off" spellcheck="false" placeholder="0x… 64 hex characters">
-                <label for="heir-address">Payout address</label>
-                <input id="heir-address" name="payout" type="text" autocomplete="off" spellcheck="false" placeholder="0x…">
                 <p class="field-error" id="heir-error" role="alert"></p>
                 <button class="button button-dark full-width" type="submit">Update heir <svg><use href="#i-arrow"/></svg></button>
               </form>
@@ -243,7 +241,7 @@
               <a href="https://github.com/Abbagigo13/Heirloom/blob/main/README.md" target="_blank" rel="noreferrer"><span>Project brief<small>Overview, status, and limitations</small></span><svg><use href="#i-external"/></svg></a>
               <a href="https://github.com/Abbagigo13/Heirloom/blob/main/architecture.md" target="_blank" rel="noreferrer"><span>Architecture<small>Contract and signature boundaries</small></span><svg><use href="#i-external"/></svg></a>
               <a href="https://github.com/Abbagigo13/Heirloom/blob/main/security.md" target="_blank" rel="noreferrer"><span>Security notes<small>Threat model and release gates</small></span><svg><use href="#i-external"/></svg></a>
-              <a href="https://github.com/Abbagigo13/Heirloom/blob/main/setup.md" target="_blank" rel="noreferrer"><span>Setup guide<small>Local signing and precompile probe</small></span><svg><use href="#i-external"/></svg></a>
+              <a href="https://github.com/Abbagigo13/Heirloom/blob/main/setup.md" target="_blank" rel="noreferrer"><span>Setup guide<small>Scripts and deployed addresses</small></span><svg><use href="#i-external"/></svg></a>
             </article>
             <article class="panel danger-panel">
               <div class="panel-head"><div><p class="eyebrow">Demo data</p><h2>Reset workspace</h2></div><svg><use href="#i-reset"/></svg></div>

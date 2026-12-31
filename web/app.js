@@ -1,5 +1,7 @@
 const STORAGE_KEY = 'heirloom-dashboard-v1';
 const VIEWS = ['overview', 'vault', 'heir', 'activity', 'settings'];
+// Sample address the demo heir picks when signing a claim. The contract stores no payout address at registration.
+const DEMO_PAYOUT = '0x3d2b8a4c7e9f105b6d2a8c4e7f913b5d2a6c8e4f';
 const PAGE_TITLES = { overview: 'Overview', vault: 'Vault', heir: 'Heir', activity: 'Activity', settings: 'Settings' };
 
 function defaultState() {
@@ -16,7 +18,6 @@ function defaultState() {
     heir: {
       name: 'Alex Morgan',
       keyHash: '0x7a9c4e2b8d6f103a5c7e9b2d4f6183a0c5e7b9d2f4a6183c0e5b7d9f2a4c42ea',
-      payout: '0x3d2b8a4c7e9f105b6d2a8c4e7f913b5d2a6c8e4f',
       initials: 'AM'
     },
     claim: null,
@@ -181,7 +182,7 @@ function render() {
   $('#heir-profile-name').textContent = state.heir.name;
   $('.heir-avatar').textContent = state.heir.initials || state.heir.name.split(/\s+/).map((part) => part[0]).join('').slice(0, 2).toUpperCase();
   $('#heir-key-hash').textContent = shortValue(state.heir.keyHash, 10, 6);
-  $('#heir-payout').textContent = shortValue(state.heir.payout, 10, 6);
+  $('#heir-payout').textContent = state.claim ? shortValue(state.claim.payout, 10, 6) : 'Chosen when a claim is signed';
   $('#heir-claim-state').textContent = state.claim ? `Claim #${state.claim.id} active` : 'No active claim';
   $('#heir-form button[type="submit"]').disabled = Boolean(state.claim);
 
@@ -271,8 +272,8 @@ async function handleLifecyclePrimary() {
       addActivity('withdrawal', 'Withdrawal superseded', 'An eligible heir claim cancelled the pending owner withdrawal', 'Cancelled');
       state.pendingWithdrawal = null;
     }
-    state.claim = { id: state.epoch * 1000 + state.activity.length, payout: state.heir.payout, startedAt: state.day, epoch: state.epoch };
-    addActivity('claim', 'Heir claim started', `Claim #${state.claim.id} · ${state.challengeDays}-day challenge window`, 'Active');
+    state.claim = { id: state.epoch * 1000 + state.activity.length, payout: DEMO_PAYOUT, startedAt: state.day, epoch: state.epoch };
+    addActivity('claim', 'Heir claim started', `Claim #${state.claim.id} · payout ${shortValue(DEMO_PAYOUT, 6, 4)} signed by heir · ${state.challengeDays}-day window`, 'Active');
     saveState();
     render();
     toast('Claim started', 'The challenge window is open. The owner can still cancel with a check-in.');
@@ -386,7 +387,6 @@ $('#heir-form').addEventListener('submit', async (event) => {
   event.preventDefault();
   const name = $('#heir-name').value.trim();
   const keyHash = $('#heir-hash').value.trim();
-  const payout = $('#heir-address').value.trim();
   const error = $('#heir-error');
   if (state.claim) {
     error.textContent = 'The heir cannot be changed while a claim is active.';
@@ -402,20 +402,15 @@ $('#heir-form').addEventListener('submit', async (event) => {
     $('#heir-hash').focus();
     return;
   }
-  if (!/^0x[a-fA-F0-9]{40}$/.test(payout)) {
-    error.textContent = 'Enter a valid 0x payout address.';
-    $('#heir-address').focus();
-    return;
-  }
   error.textContent = '';
   const confirmed = await askConfirmation({ title: 'Replace the heir?', text: `${name} will become the registered demo heir. In production, this requires an owner ML-DSA signature.`, confirmLabel: 'Update heir' });
   if (!confirmed) return;
-  state.heir = { name, keyHash, payout, initials: name.split(/\s+/).map((part) => part[0]).join('').slice(0, 2).toUpperCase() };
+  state.heir = { name, keyHash, initials: name.split(/\s+/).map((part) => part[0]).join('').slice(0, 2).toUpperCase() };
   addActivity('heir', 'Heir updated', `${name} · new SLH-DSA key hash committed`, 'Completed');
   saveState();
   render();
   event.target.reset();
-  toast('Heir updated', 'The demo heir commitment and payout address were replaced.');
+  toast('Heir updated', 'The demo heir key commitment was replaced.');
 });
 
 $('#preferences-form').addEventListener('submit', (event) => {
