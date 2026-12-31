@@ -49,15 +49,15 @@
           </section>
           <section id="prototype">
             <h2>Prototype status</h2>
-            <p>Heirloom is experimental software. The contract has mock-backed unit tests, and both precompiles have been verified on X Layer mainnet, but deployment rehearsal, deployed-contract validation, and independent security review remain incomplete. Features may change, fail, or be removed without notice.</p>
+            <p>Heirloom is experimental software deployed on X Layer mainnet. A limited mainnet rehearsal is complete, but the contract is not independently audited. Mainnet coverage does not yet include withdrawal execution, heir replacement, or active-claim replacement. Do not deposit valuable assets. Features may change, fail, or be removed without notice.</p>
           </section>
           <section id="no-custody">
             <h2>No custody service</h2>
-            <p>The current website and dashboard do not custody assets, connect wallets, generate production signatures, or submit real transactions. Dashboard actions update local demo state only. Nothing on the site is an offer to provide custody, inheritance, legal, tax, or financial services.</p>
+            <p>The current website and dashboard do not custody assets, connect wallets, generate production signatures, use an RPC connection, or submit real transactions. The dashboard is a browser-only simulation, and its actions update local demo state only. Nothing on the site is an offer to provide custody, inheritance, legal, tax, or financial services.</p>
           </section>
           <section id="responsibility">
             <h2>Your responsibility</h2>
-            <p>You are responsible for evaluating the code, securing your own keys, complying with applicable law, and obtaining independent advice. Never enter real private keys, seed phrases, or sensitive credentials into the prototype. Loss of owner or heir key material can permanently strand assets in a deployed vault.</p>
+            <p>You are responsible for evaluating the code, securing your own keys, complying with applicable law, and obtaining independent advice. Never enter real private keys, seed phrases, or sensitive credentials into the prototype. Loss of the owner key prevents owner check-ins and withdrawals, but the heir can still claim after the inactivity and challenge periods. If both owner and heir key material are lost, assets in a deployed vault are inaccessible.</p>
           </section>
           <section id="acceptable-use">
             <h2>Acceptable use</h2>
@@ -98,7 +98,7 @@
     <div class="shell">
       <div class="footer-top">
         <a class="brand footer-brand" href="index.html"><svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 35 11.5v17L20 37 5 28.5v-17L20 3Z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M13 14h14M20 14v13M13 20h14" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>heirloom</span></a>
-        <p>Experimental post-quantum inheritance infrastructure. No production deployment. No real assets connected.</p>
+        <p>Deployed on X Layer mainnet. Limited mainnet rehearsal completed; not independently audited. Do not deposit valuable assets. The dashboard remains a browser-only simulation with no wallet, RPC connection, or real transactions.</p>
       </div>
       <div class="footer-links"><a href="index.html">Home</a><a href="docs.html">Documentation</a><a href="app.html">Dashboard</a><a href="https://github.com/Abbagigo13/Heirloom" target="_blank" rel="noreferrer">GitHub ↗</a><a href="privacy.html">Privacy</a><a href="copyright.html">Copyright</a></div>
       <div class="footer-bottom"><span>© 2026 Heirloom contributors</span><span>Built with care. Deploy with caution.</span></div>

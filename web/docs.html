@@ -33,7 +33,7 @@
       </div>
       <div class="status-note">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 6v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3Z"/><path d="M12 8v5M12 16h.01"/></svg>
-        <p><strong>Prototype status.</strong> The hardened vault contract, local PQ signer, and live X Layer precompile verification are complete. Production deployment, deployed-contract validation, and independent security review remain incomplete. Do not deposit valuable assets.</p>
+        <p><strong>Deployment status.</strong> Heirloom is deployed on X Layer mainnet. A limited mainnet rehearsal is complete, covering deploy, deposit, check-in, withdrawal scheduling and cancellation, claim start, claim cancellation by check-in, and second-claim completion. Mainnet coverage does not yet include withdrawal execution, heir replacement, or active-claim replacement. The contract is not independently audited. Do not deposit valuable assets. Production vault: <a class="text-link" href="https://web3.okx.com/explorer/xlayer/address/0x35565436AFeF372f11e8f8ad9718038FD0d596aa" target="_blank" rel="noreferrer">0x35565436AFeF372f11e8f8ad9718038FD0d596aa ↗</a>.</p>
       </div>
 
       <div class="docs-layout">
@@ -56,7 +56,7 @@
               <a class="doc-card" href="#lifecycle"><span>01 / PRODUCT</span><h3>Follow the lifecycle</h3><p>Deposit, check in, claim, challenge, and release—without an ordinary ECDSA admin path.</p></a>
               <a class="doc-card" href="#architecture"><span>02 / SYSTEM</span><h3>See the architecture</h3><p>Two post-quantum signature schemes, one immutable contract, and X Layer precompiles.</p></a>
               <a class="doc-card" href="#security"><span>03 / TRUST</span><h3>Read the boundary</h3><p>What the vault protects, what it does not, and why fail-closed verification matters.</p></a>
-              <a class="doc-card" href="app.html"><span>04 / PROTOTYPE</span><h3>Open the dashboard</h3><p>Walk through a local simulation with no wallet, network, or real assets connected.</p></a>
+              <a class="doc-card" href="app.html"><span>04 / PROTOTYPE</span><h3>Open the dashboard</h3><p>Walk through a browser-only simulation with no wallet, RPC connection, or real transactions.</p></a>
             </div>
           </section>
 
@@ -70,7 +70,7 @@
               <li><strong>Release.</strong> The vault sends the remaining native balance to the signed payout address.</li>
             </ol>
             <p>Owner withdrawals follow a separate delayed path: recipient and amount are fixed when scheduled, execution waits for the challenge period, and the owner can cancel with a fresh signature.</p>
-            <a class="text-link" href="../prd.md">Read the product requirements ↗</a>
+            <a class="text-link" href="https://github.com/Abbagigo13/Heirloom/blob/main/prd.md">Read the product requirements ↗</a>
           </section>
 
           <section class="doc-section" id="architecture">
@@ -79,14 +79,14 @@
             <table class="doc-table">
               <thead><tr><th>Component</th><th>Responsibility</th><th>Status</th></tr></thead>
               <tbody>
-                <tr><td><strong>HeirloomVault</strong></td><td>Immutable native-asset vault and lifecycle state machine</td><td>Implemented</td></tr>
+                <tr><td><strong>HeirloomVault</strong></td><td>Immutable native-asset vault and lifecycle state machine</td><td>Deployed on X Layer mainnet</td></tr>
                 <tr><td><strong>ML-DSA-65</strong></td><td>Owner check-ins, heir changes, withdrawals, cancellation</td><td>Contract integration implemented</td></tr>
                 <tr><td><strong>SLH-DSA-SHA2-128s</strong></td><td>Heir claim authorization</td><td>Contract integration implemented</td></tr>
                 <tr><td><strong>PQ signer CLI</strong></td><td>Local key generation, digest building, and signing</td><td>Implemented</td></tr>
                 <tr><td><strong>Web dashboard</strong></td><td>Local demonstration of vault workflows</td><td>Demo mode only</td></tr>
               </tbody>
             </table>
-            <a class="text-link" href="../architecture.md">Open technical architecture ↗</a>
+            <a class="text-link" href="https://github.com/Abbagigo13/Heirloom/blob/main/architecture.md">Open technical architecture ↗</a>
           </section>
 
           <section class="doc-section" id="security">
@@ -97,9 +97,9 @@
               <li>Every signed digest binds the operation purpose, chain ID, vault address, epoch, and relevant parameters.</li>
               <li>Owner nonces and claim IDs are single-use.</li>
               <li>There is no proxy, upgrade key, pause control, or ECDSA withdrawal function.</li>
-              <li>Lost owner or heir keys can permanently strand funds; there is no admin recovery override.</li>
+              <li>If the owner key is lost, the owner cannot check in or withdraw, but the heir can still claim after the inactivity and challenge periods. If both keys are lost, the funds are inaccessible; there is no admin recovery override.</li>
             </ul>
-            <a class="text-link" href="../security.md">Read full security notes ↗</a>
+            <a class="text-link" href="https://github.com/Abbagigo13/Heirloom/blob/main/security.md">Read full security notes ↗</a>
           </section>
 
           <section class="doc-section" id="setup">
@@ -113,7 +113,7 @@ npm test</code></pre>
 # http://localhost:8080/web/
 # http://localhost:8080/web/app.html</code></pre>
             <p>Real PQ signing tests require the pinned X Layer SDK checkout and the <code>XLAYER_PQC_JS_DIR</code> environment variable. Follow the setup guide for the exact revision and commands.</p>
-            <a class="text-link" href="../setup.md">Open setup guide ↗</a>
+            <a class="text-link" href="https://github.com/Abbagigo13/Heirloom/blob/main/setup.md">Open setup guide ↗</a>
           </section>
 
           <section class="doc-section" id="testing">
@@ -128,13 +128,13 @@ npm test</code></pre>
               </tbody>
             </table>
             <p>Mock-backed tests are not proof of cryptographic validity, live-chain compatibility, or audit coverage.</p>
-            <a class="text-link" href="../testing.md">Open testing documentation ↗</a>
+            <a class="text-link" href="https://github.com/Abbagigo13/Heirloom/blob/main/testing.md">Open testing documentation ↗</a>
           </section>
 
           <section class="doc-section" id="status">
             <h2>Project status</h2>
-            <p>The current repository is a hardened-mode MVP with a local signer, mock-backed contract tests, a marketing site, a demo dashboard, and successful live precompile probes. Production readiness still requires deployment rehearsal, dependency review, and independent contract security review.</p>
-            <a class="text-link" href="../README.md">Read the full project brief ↗</a>
+            <p>The current repository includes a hardened-mode vault deployed on X Layer mainnet, a local signer, mock-backed contract tests, a marketing site, a demo dashboard, successful live precompile probes, and a completed limited mainnet rehearsal. The contract is not independently audited, and mainnet coverage does not yet include withdrawal execution, heir replacement, or active-claim replacement. Do not deposit valuable assets.</p>
+            <a class="text-link" href="https://github.com/Abbagigo13/Heirloom/blob/main/README.md">Read the full project brief ↗</a>
           </section>
         </div>
       </div>
@@ -145,7 +145,7 @@ npm test</code></pre>
     <div class="shell">
       <div class="footer-top">
         <a class="brand footer-brand" href="index.html"><svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 35 11.5v17L20 37 5 28.5v-17L20 3Z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M13 14h14M20 14v13M13 20h14" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>heirloom</span></a>
-        <p>Experimental post-quantum inheritance infrastructure. No production deployment. No real assets connected.</p>
+        <p>Deployed on X Layer mainnet. Limited mainnet rehearsal completed; not independently audited. Do not deposit valuable assets. The dashboard remains a browser-only simulation with no wallet, RPC connection, or real transactions.</p>
       </div>
       <div class="footer-links"><a href="index.html">Home</a><a href="app.html">Dashboard</a><a href="https://github.com/Abbagigo13/Heirloom" target="_blank" rel="noreferrer">GitHub ↗</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="copyright.html">Copyright</a></div>
       <div class="footer-bottom"><span>© 2026 Heirloom contributors</span><span>Built with care. Deploy with caution.</span></div>
