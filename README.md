@@ -1,7 +1,7 @@
 Heirloom — Post-Quantum Digital Asset Inheritance Vault
-Status: hardened-mode vault, local PQ signer, web prototype, and live X Layer precompile verification are implemented; deployed-contract validation and security review remain.
+Status: hardened-mode vault, local PQ signer, operator scripts, mainnet rehearsal, and production deployment are implemented; independent security review remains.
 Target event: OKX X Layer x Pump.fun Post-Quantum Season hackathon.
-Document date: December 30, 2026.
+Document date: December 31, 2026.
 Evidence labels used throughout
 [Verified]: confirmed in a primary source or by an on-chain probe reported by a tracker.
 [Reported]: stated by a secondary or unrated source; confirm before relying on it.
@@ -19,6 +19,43 @@ Evidence labels used throughout
 - [Integrations](integration.md)
 - [Coding-agent guidance](agents.md)
 - [Hackathon context](hackathon.md)
+
+## Current deployed state
+
+### Production vault
+
+- Address: `0x35565436AFeF372f11e8f8ad9718038FD0d596aa`
+- Network: X Layer mainnet, chain ID `196`
+- Inactivity period: 90 days
+- Challenge period: 30 days
+- Balance when last checked: `0 OKB`
+- Deploy transaction: `0x85ec91ffcdbe534ffb4a83e74af7c3d0a942355573427361a8310a339f002c43`
+- Check-in transaction: `0x4f6623847c34e9e0766f1e27c5e45bd96659270e6e02c09726734a8f150df1c9`
+
+The production vault has only been deployed and checked in. `claim.mjs` and the transaction commands in `owner.mjs` have not been run against it on mainnet.
+
+### Mainnet rehearsal
+
+- Rehearsal vault: `0x24015Cc5F16e4e913DE62b7023d07a986C4891C0`
+- Covered on mainnet: deploy, deposit, check-in, scheduling and cancelling a withdrawal, starting a claim, cancelling it by check-in, and completing a second claim.
+- Not run on mainnet: executing a withdrawal, replacing the heir, and replacing an active claim.
+- Rejection evidence: one bad owner signature and one bad heir signature were rejected by the real verifiers in read-only calls on the rehearsal vault.
+
+| Rehearsal action | Gas used | Calldata bytes |
+| --- | ---: | ---: |
+| Deploy | 1,648,679 | 8,190 |
+| Deposit | — | 4 |
+| Check-in | 232,460 | 5,444 |
+| Schedule withdrawal | — | 5,508 |
+| Cancel withdrawal | — | 5,444 |
+| Start claim | 338,310 | 8,100 |
+| Claim | 34,794 | 36 |
+
+### Claim replacement fix and side effect
+
+A newly signed heir claim can replace an active claim. The old claim is cancelled and the challenge window restarts. This prevents an unpayable payout address from permanently locking the vault.
+
+Side effect: anyone holding an unused heir claim signature can submit it and restart the challenge window until the owner next checks in. The owner's next check-in increments the epoch and invalidates signatures bound to the old epoch.
 
 1. One-paragraph summary
 Heirloom is a smart-contract vault on X Layer. An owner deposits assets, registers an heir, and sets an inactivity period. If the owner stops checking in, the heir can start a claim, wait through a challenge window, and release the assets by submitting a post-quantum signature (SLH-DSA-SHA2-128s) that X Layer's mainnet precompile verifies. In the recommended hybrid ("hardened mode"), the owner's check-ins and configuration changes use ML-DSA-65 signatures, so the vault has no ordinary ECDSA administrator.
@@ -41,7 +78,7 @@ Where Heirloom would differ [Judgment]: a stateless hash-based heir credential w
 4. Solution
 4.1 Roles
 Owner: deposits assets, checks in, can cancel claims, can replace the heir before a claim starts.
-Heir: holds an SLH-DSA-SHA2-128s keypair; signs a claim after inactivity.
+Heir: holds an SLH-DSA-SHA2-128s keypair; signs a claim after inactivity. A newly signed claim may replace an active claim and restart the challenge window.
 Relayer (optional): anyone can submit a signed message, so the transaction sender holds no authority.
 4.2 Modes
 Baseline mode: owner uses an ordinary wallet for configuration and check-ins; the heir claim uses SLH-DSA. Quantum protection covers the heir path only.
@@ -51,7 +88,7 @@ ML-DSA-65: cheaper verification and used frequently (check-ins).
 SLH-DSA-SHA2-128s: used once (the claim), tiny public and secret keys, stateless, hash-only assumptions.
 5. Cryptography
 5.1 Parameters
-Calldata cost on X Layer has not been measured.
+Mainnet rehearsal gas was measured for deployment, check-in, claim start, and claim completion. Calldata byte counts were recorded for deployment, deposit, check-in, withdrawal scheduling/cancellation, claim start, and claim completion.
 5.2 Architecture comparison
 Recommended hybrid [Judgment]: use A for claims. Add an owner-signed PQ commitment to the heir's key hash and vault parameters. Do not use a pure mandate (B), because it adds revocation problems without authenticating the heir.
 5.3 Honest assessment of the PQ benefit
@@ -70,14 +107,14 @@ Contracts call them with staticcall, forwarding at least 30,000 gas.
 6.2 Mainnet status
 [Verified by release notes] xlayer-reth v0.0.8.2 announced activation on Mainnet at block 79,227,000.
 [Reported by trackers] Calls at the announced block and through 79,227,010 still returned empty. Both mainnet RPCs returned true for valid signatures and false for altered ones at block 79,229,700. The first answering block was 79,229,500 (December 23, 2026, 04:02 UTC).
-Action: run your own eth_call against both addresses before building.
+The project has run its own `eth_call` probe against both addresses. Both precompiles accepted locally valid signatures and rejected altered messages on X Layer mainnet.
 6.3 What remains ECDSA
 Ordinary transactions and wallet signing.
 The chain, sequencer and bridge.
 Funds before deposit and after withdrawal.
 The ERC-4337 PQ account demo exists on testnet only; mainnet smart-account addresses are not published.
 6.4 SDK
-Repository: https://github.com/okx/xlayer-sdk (the PQC SDK sits in pqc/; the main README covers address conversion only).
+Repository: <https://github.com/okx/xlayer-sdk> (the PQC SDK sits in pqc/; the main README covers address conversion only).
 The JS SDK offers key generation, hedged and deterministic signing, local verification, and calldata encoding.
 [Reported] The packages are not published on npm or crates.io; vendor the code from a pinned commit.
 [Reported] The wallet SDK needs Node 24.8+ or WebCrypto ML-DSA, and browser verification was blocked.
@@ -89,7 +126,7 @@ Claim digest builder. Hashes the claim struct to 32 bytes, with domain separatio
 Signature verifier library. Wraps the staticcall; accepts only a 32-byte result of 1.
 Off-chain signer tool. Generates keys, signs check-ins and claims.
 Relayer or keeper (optional). Submits signed messages; carries no authority.
-Simple web page. Shows vault state, countdown, and claim status.
+Marketing site and browser-only dashboard simulation. The dashboard does not read chain state or submit transactions.
 7.2 State the vault must track
 Owner key hash (hardened mode) or owner address (baseline mode).
 Heir key hash and payout rules.
@@ -103,6 +140,7 @@ Chain ID, vault address, claim ID, payout address, epoch, and a purpose tag. Thi
 No owner-only withdrawal reachable without the PQ path in hardened mode.
 No upgrade proxy and no admin.
 Heir changes frozen during an active claim.
+An heir may replace an active claim with a newly signed claim; the old claim is cancelled and the challenge window restarts.
 Withdrawals by the owner subject to a delay in hardened mode.
 8. Vault lifecycle
 Suggested real-world defaults [Judgment]: inactivity 90 to 180 days, challenge window 30 days. Competitors use up to six months.
@@ -110,7 +148,7 @@ Suggested real-world defaults [Judgment]: inactivity 90 to 180 days, challenge w
 10. Setup and deployment checklist
 Confirm hackathon rules, deadline and any required integrations on the official page and Telegram.
 Run an eth_call against both precompile addresses on X Layer mainnet (chain ID 196). Confirm a known-valid SLH-DSA signature returns 1 and an altered one returns 0.
-Clone https://github.com/okx/xlayer-sdk and pin the commit containing pqc/js (82c58dda7632e152fcd47093e54093a62cacabfe was referenced in research).
+Clone <https://github.com/okx/xlayer-sdk> and pin the commit containing pqc/js (82c58dda7632e152fcd47093e54093a62cacabfe was referenced in research).
 Use Node 20.19+ for the pinned SDK (Node 24.8+ was reported as needed by the separate wallet SDK).
 From the SDK checkout, run `npm ci --omit=dev` in `pqc/js` to install its pinned runtime dependencies.
 The `scripts/pq-signer.mjs` CLI creates key files with mode 0600, builds canonical operation digests, and signs 32-byte digests. Set `XLAYER_PQC_JS_DIR` to the `pqc/js` directory of the pinned SDK checkout before running it. The CLI refuses any SDK commit other than the pinned revision.
@@ -120,7 +158,7 @@ The Hardhat local node uses mocked precompiles; run `XLAYER_PQC_JS_DIR=/path/to/
 Fund a deployer wallet with OKB for gas on mainnet.
 Decide the demo asset (native OKB or a stablecoin). Verify the token address from official sources; do not guess it.
 11. Implementation plan
-Deadline reported as January 6, 2027, 23:59 UTC; winners January 7 [Reported]. Roughly seven days remain from December 30.
+Deadline reported as January 6, 2027, 23:59 UTC; winners January 7 [Reported]. These schedule claims remain unverified against an official rules or deadline page.
 Cut scope in this order if time is short: hardened mode, multiple heirs, the web page.
 12. Integration
 X Layer precompiles: core dependency.
@@ -139,25 +177,28 @@ Owner withdrawals are scheduled for the challenge period; recipient and amount a
 Software-held PQ keys are weaker than hardware-backed signers. I found no hardware-wallet support for these schemes on X Layer.
 Known gaps: owner ECDSA path in baseline mode, funds at ECDSA addresses before and after the vault, classical chain and bridge.
 The ML-DSA Rust library was reported as unaudited, and I found no audit of the precompile itself.
-Live precompile probes now exercise both signature schemes against X Layer mainnet. Mock-backed Hardhat tests and the live probe are not deployment verification or an audit.
-14. Testing plan
-Positive
-Valid SLH-DSA claim after the challenge window releases funds to the signed payout address.
-Owner check-in resets inactivity and increments the epoch.
-Valid ML-DSA check-in via a relayer (hardened mode).
-Negative
-Altered signature, altered message, wrong key, wrong payout address.
-Claim before inactivity; claim before the challenge window ends.
-Replay of a consumed claim; claim from an earlier epoch; wrong chain ID or vault.
-Heir change attempted during an active claim.
-Owner cancel during the window.
-Precompile returns empty or a non-1 value.
-Environment
-Compare local verification with the on-chain result for the same signature.
-Measure actual gas and calldata on mainnet.
-Rehearse the full demo several times on mainnet with small amounts.
+Live precompile probes and a mainnet vault rehearsal have been completed. Mock-backed Hardhat tests, the live probe, and the rehearsal are not an independent security audit.
+14. Testing status
+
+Completed:
+
+- Nine mock-backed contract tests, including replacement of an active claim whose payout address rejects payment.
+- Three real local PQ signer tests.
+- Live precompile probes for ML-DSA-65 and SLH-DSA-SHA2-128s.
+- Mainnet rehearsal covering deploy, deposit, check-in, withdrawal scheduling/cancellation, claim start, claim cancellation by check-in, and second-claim completion.
+- Read-only mainnet rejection of one bad owner signature and one bad heir signature.
+- Gas measurement for deploy, check-in, claim start, and claim completion, plus calldata byte counts for all seven recorded rehearsal actions.
+
+Still required:
+
+- Mainnet execution of a withdrawal.
+- Mainnet heir replacement.
+- Mainnet replacement of an active claim.
+- Independent smart-contract security review.
+- Broader negative, boundary, race, and adversarial-recipient testing.
+
 15. Demo (45 seconds)
-Use clearly labelled demo parameters: 60-second inactivity, 20-second challenge.
+The completed mainnet rehearsal used short demo parameters. A future live demo should continue to use clearly labelled parameters that are not production defaults.
 (0-8s) Show the vault with a small deposit, the heir key hash and the countdown.
 (8-15s) Submit a forged claim; it is rejected.
 (15-25s) Heir submits a valid SLH-DSA claim; the challenge window starts.
@@ -177,24 +218,24 @@ Evidence still needed before committing
 Interviews with a few self-custody holders about willingness to use it.
 A legal sanity check on inheritance claims.
 Confirmation of the official hackathon rules.
-Mainnet probe results from your own RPC.
+Independent audit and mainnet coverage for withdrawal execution, heir replacement, and active-claim replacement.
 18. Sources
-Official X Layer hackathon page: https://web3.okx.com/xlayer/build-x-series
-X Layer SDK: https://github.com/okx/xlayer-sdk
-PQC JS SDK (pinned commit): https://github.com/okx/xlayer-sdk/tree/82c58dda7632e152fcd47093e54093a62cacabfe/pqc/js
-xlayer-reth releases: https://github.com/okx/xlayer-reth/releases
-xlayer-reth v0.0.8.2: https://github.com/okx/xlayer-reth/releases/tag/v0.0.8.2
-X Layer testnet PQC docs (testnet): https://web3.okx.com/onchainos/dev-docs/xlayer/testnetpqc
-PQ Tracker, X Layer: https://pqtracker.xyz/chains/x-layer/
-Post-quantum migration tracker: https://rya-sge.github.io/post-quantum-migration/chains.html
-DefiLlama quantum readiness, X Layer: https://defillama.com/quantum-readiness/x-layer
-Hackathon report (secondary): https://www.quantumcrypto.dev/news/2026-12-30-okx-xlayer-pq-hackathon-wallet-sdk-browser-gaps/
+Official X Layer hackathon page: <https://web3.okx.com/xlayer/build-x-series>
+X Layer SDK: <https://github.com/okx/xlayer-sdk>
+PQC JS SDK (pinned commit): <https://github.com/okx/xlayer-sdk/tree/82c58dda7632e152fcd47093e54093a62cacabfe/pqc/js>
+xlayer-reth releases: <https://github.com/okx/xlayer-reth/releases>
+xlayer-reth v0.0.8.2: <https://github.com/okx/xlayer-reth/releases/tag/v0.0.8.2>
+X Layer testnet PQC docs (testnet): <https://web3.okx.com/onchainos/dev-docs/xlayer/testnetpqc>
+PQ Tracker, X Layer: <https://pqtracker.xyz/chains/x-layer/>
+Post-quantum migration tracker: <https://rya-sge.github.io/post-quantum-migration/chains.html>
+DefiLlama quantum readiness, X Layer: <https://defillama.com/quantum-readiness/x-layer>
+Hackathon report (secondary): <https://www.quantumcrypto.dev/news/2026-12-30-okx-xlayer-pq-hackathon-wallet-sdk-browser-gaps/>
 SDK issue on mainnet smart-account addresses:   okx/xlayer-sdk#2
-Casa and inheritance comparison: https://www.spark.money/tools/bitcoin-inheritance-planning-tool-comparison
-Inheritance services overview: https://blog.web3wagmi.com/best-crypto-inheritance-services
-Candide social recovery module: https://docs.candide.dev/wallet/plugins/recovery-module-reference/
-Key recovery survey (SoK): https://arxiv.org/html/2608.07104
-Critique of inheritance statistics: https://www.dglegacy.com/the-digital-asset-inheritance-crisis-separating-fact-from-fiction/
+Casa and inheritance comparison: <https://www.spark.money/tools/bitcoin-inheritance-planning-tool-comparison>
+Inheritance services overview: <https://blog.web3wagmi.com/best-crypto-inheritance-services>
+Candide social recovery module: <https://docs.candide.dev/wallet/plugins/recovery-module-reference/>
+Key recovery survey (SoK): <https://arxiv.org/html/2608.07104>
+Critique of inheritance statistics: <https://www.dglegacy.com/the-digital-asset-inheritance-crisis-separating-fact-from-fiction/>
 19. Glossary
 ML-DSA-65: NIST FIPS 204 lattice signature scheme (formerly Dilithium).
 SLH-DSA-SHA2-128s: NIST FIPS 205 hash-based signature scheme (formerly SPHINCS+), small variant.

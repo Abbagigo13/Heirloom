@@ -1,10 +1,10 @@
 # Heirloom Product Requirements
 
-**Status:** MVP contract and local PQ signer implemented; live-chain verification, UI, deployment, and independent security review remain undone.
+**Status:** Hardened vault contract, local PQ signer, operator scripts, web prototype, live precompile verification, limited mainnet rehearsal, and production deployment are implemented. Independent security review and broader mainnet coverage remain.
 
 ## Product summary
 
-Heirloom is a proposed self-custody inheritance vault for X Layer. An owner deposits native OKB, authorizes vault actions with an ML-DSA-65 key, and registers an heir by the hash of an SLH-DSA-SHA2-128s public key. If the owner does not check in for the configured inactivity period, the heir may start a claim. After a challenge period, anyone may complete the claim and send the vault balance to the payout address signed into the claim.
+Heirloom is a self-custody inheritance vault for X Layer. An owner deposits native OKB, authorizes vault actions with an ML-DSA-65 key, and registers an heir by the hash of an SLH-DSA-SHA2-128s public key. If the owner does not check in for the configured inactivity period, the heir may start a claim. After a challenge period, anyone may complete the claim and send the vault balance to the payout address signed into the claim.
 
 The recommended product is **hardened mode**. There is no ECDSA owner/admin path in the vault contract. This is not a claim that the entire system, chain, bridge, wallet, or assets outside the vault are quantum-safe.
 
@@ -39,16 +39,17 @@ Self-custodied assets can become inaccessible when their owner loses key materia
 6. The owner can cancel a pending withdrawal with a fresh ML-DSA signature. An eligible heir claim cancels a pending withdrawal.
 7. Reused owner nonces and claim IDs are rejected.
 8. Every precompile call must return exactly 32 bytes whose integer value is `1`; empty, malformed, false, or failed responses reject authorization.
+9. A newly signed heir claim may replace an active claim. The old claim is cancelled and the challenge window restarts.
 
-These are contract-level requirements. Current Hardhat unit tests use mock verifiers; they do not prove cryptographic or live X Layer behavior.
+These are contract-level requirements. Hardhat unit tests use mock verifiers; they do not prove cryptographic or live X Layer behavior. Live precompile probes and the limited mainnet rehearsal provide separate evidence, not an independent audit.
 
 ## Out of scope for this MVP
 
-- Web application, wallet UX, automated relayer, or keeper.
+- Live wallet/RPC integration, automated relayer, or keeper. The current web dashboard is a browser-only simulation.
 - Stablecoin/ERC-20 support, multiple heirs, inheritance percentages, or legal identity features.
 - Baseline mode with an ECDSA owner.
 - Upgradeability, admin controls, pausing, or emergency recovery keys.
-- Production deployment or any promise that a vault can survive chain, bridge, sequencer, or protocol failure.
+- Production-ready operational guarantees or any promise that a vault can survive chain, bridge, sequencer, or protocol failure.
 
 ## Risks and open questions
 
@@ -56,5 +57,5 @@ These are contract-level requirements. Current Hardhat unit tests use mock verif
 - Owners and heirs must safely create, store, back up, and use software-held PQ keys.
 - An immutable vault has no recovery route for lost PQ keys or broken precompiles.
 - The vault cannot protect assets before deposit or after withdrawal.
-- X Layer precompile availability, gas, calldata cost, operational behavior, and long-term exit guarantees require direct validation.
+- X Layer precompiles, limited rehearsal gas, and calldata byte counts for the recorded rehearsal actions have been validated. Remaining owner/claim actions, operational behavior, and long-term exit guarantees still require further validation.
 - The delay and claim lifecycle need independent contract review before real assets are used.

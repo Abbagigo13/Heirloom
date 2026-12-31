@@ -2,7 +2,18 @@
 
 ## Status
 
-This repository contains an experimental MVP, not an audited or production-ready custody system. Hardhat unit tests use mocked verifiers. Local SDK tests verify real signatures in JavaScript, and both precompiles were probed live on X Layer mainnet on December 30, 2026. Deployed-contract behavior remains unverified. Do not deposit valuable assets.
+This repository contains a deployed hardened-mode vault, but it is not independently audited or production-ready. Hardhat unit tests use mocked verifiers. Local SDK tests verify real signatures in JavaScript. Both precompiles were probed live, and a limited mainnet vault rehearsal was completed in December 2026. Do not deposit valuable assets.
+
+## Mainnet evidence and limits
+
+- Production vault: `0x35565436AFeF372f11e8f8ad9718038FD0d596aa`
+- Production deploy transaction: `0x85ec91ffcdbe534ffb4a83e74af7c3d0a942355573427361a8310a339f002c43`
+- Production check-in transaction: `0x4f6623847c34e9e0766f1e27c5e45bd96659270e6e02c09726734a8f150df1c9`
+- The production vault has only been deployed and checked in. `claim.mjs` and the transaction commands in `owner.mjs` have not been used on mainnet.
+- Rehearsal vault: `0x24015Cc5F16e4e913DE62b7023d07a986C4891C0`
+- Mainnet rehearsal covered deploy, deposit, check-in, withdrawal scheduling and cancellation, claim start, claim cancellation by check-in, and second-claim completion.
+- Mainnet rehearsal did not cover withdrawal execution, heir replacement, or active-claim replacement.
+- One bad owner signature and one bad heir signature were rejected by the real verifiers in read-only calls on the rehearsal vault.
 
 ## Trust boundaries and protected assets
 
@@ -31,6 +42,11 @@ The vault removes an ECDSA administrator path from its own contract logic. It do
 - Owner withdrawals are scheduled for the challenge period. Recipient and amount cannot be changed after scheduling. The owner can cancel with a fresh signed operation.
 - An eligible heir claim cancels an unexecuted owner withdrawal.
 - Heir replacement is blocked while a claim is active.
+- A newly signed heir claim can replace an active claim. The previous claim is cancelled and the challenge window restarts.
+
+## Claim replacement side effect
+
+The active-claim replacement fix prevents an unpayable payout address from permanently locking the vault. It also means that anyone holding an unused heir claim signature can submit it and restart the challenge window until the owner next checks in. The owner's next check-in increments the epoch and invalidates signatures bound to the old epoch.
 
 ## Key management
 
@@ -44,7 +60,7 @@ The vault removes an ECDSA administrator path from its own contract logic. It do
 
 - Loss, theft, or compromise of either PQ key can permanently strand or endanger funds; the contract has no recovery/admin override.
 - The owner key commitment is immutable. There is no owner-key rotation procedure.
-- The SLH-DSA heir key authorizes a payout address embedded in the signed claim; there is no separate proof that the heir controls that address.
+- The SLH-DSA heir key authorizes a payout address embedded in the signed claim; there is no separate proof that the heir controls that address. An unpayable address no longer permanently locks the vault because the heir can submit a newly signed replacement claim, but an unused signed claim can restart the challenge window.
 - A claim pays the full vault balance. A scheduled owner withdrawal pays its signed fixed amount.
 - The chain, sequencer, bridge, token issuers, and RPC providers remain trusted or classical components.
 - A malicious or incorrect precompile, chain upgrade, or unavailable chain can prevent verification or access.
@@ -53,4 +69,4 @@ The vault removes an ECDSA administrator path from its own contract logic. It do
 
 ## Release gates
 
-Before any real funds: repeat the live precompile probe after any SDK or precompile change; review exact digest and calldata compatibility through a deployed contract; test the deployed contract lifecycle; resolve or explicitly accept dependency alerts; obtain an independent smart-contract security review; and publish a clear recovery and risk notice.
+Before any valuable funds: repeat the live precompile probe after any SDK or precompile change; complete mainnet coverage for withdrawal execution, heir replacement, and active-claim replacement; resolve or explicitly accept dependency alerts; obtain an independent smart-contract security review; and publish a clear recovery and risk notice.

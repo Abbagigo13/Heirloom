@@ -5,7 +5,7 @@
 - Node.js 20.19 or newer for the pinned PQ JavaScript SDK.
 - npm.
 - Git.
-- An X Layer mainnet RPC endpoint only for the live precompile probe. Keep RPC credentials out of source control.
+- An X Layer mainnet RPC endpoint for the live precompile probe and operator scripts. Keep RPC credentials out of source control.
 
 ## Install the project
 
@@ -34,6 +34,26 @@ cp .env.example .env
 ```
 
 Hardhat and the deployment/rehearsal scripts automatically load `.env` from the project root. `.env` is ignored by Git; never commit it or share its contents. The deployer private key should be a dedicated, minimally funded wallet—not your main wallet.
+
+## Current deployed contracts
+
+### Production vault
+
+- Address: `0x35565436AFeF372f11e8f8ad9718038FD0d596aa`
+- Chain: X Layer mainnet (`196`)
+- Inactivity: 90 days
+- Challenge: 30 days
+- Balance when last checked: `0 OKB`
+- Deploy transaction: `0x85ec91ffcdbe534ffb4a83e74af7c3d0a942355573427361a8310a339f002c43`
+- Check-in transaction: `0x4f6623847c34e9e0766f1e27c5e45bd96659270e6e02c09726734a8f150df1c9`
+
+The production vault has only been deployed and checked in. `claim.mjs` and the transaction commands in `owner.mjs` have not been run against this vault on mainnet.
+
+### Rehearsal vault
+
+- Address: `0x24015Cc5F16e4e913DE62b7023d07a986C4891C0`
+
+The mainnet rehearsal covered deploy, deposit, check-in, scheduling and cancelling a withdrawal, starting a claim, cancelling it by check-in, and completing a second claim. It did not cover executing a withdrawal, replacing the heir, or replacing an active claim.
 
 ## Set up the pinned PQ SDK
 
@@ -79,6 +99,76 @@ node scripts/pq-signer.mjs sign slh-dsa .heirloom-keys/heir.json <32-byte-digest
 
 Protect backups as carefully as the original key files. File permissions do not encrypt keys or protect them from malware or a compromised account.
 
+## Operator scripts
+
+The scripts below read `X_LAYER_RPC_URL` from `.env`. Every command except `owner.mjs status` sends a transaction and also requires `DEPLOYER_PRIVATE_KEY` in `.env`. That wallet pays gas only; the ML-DSA or SLH-DSA key file supplies the vault authorization.
+
+Run these from the project root in PowerShell. Replace `<vault>`, `<owner-key-file>`, `<heir-key-file>`, `<payout-address>`, `<to-address>`, `<amount-okb>`, and `<new-heir-key-hash>` with your own values. Never paste secret keys into a terminal, issue, or chat.
+
+### Read status
+
+```powershell
+node scripts/owner.mjs status <vault>
+```
+
+This prints the balance, heir key hash, next check-in deadline, pending withdrawal, and active claim. It does not send a transaction.
+
+### Owner check-in
+
+```powershell
+node scripts/check-in.mjs <vault> <owner-key-file>
+```
+
+This signs and submits an owner check-in. It resets the inactivity timer, increments the epoch, and cancels an active claim.
+
+### Heir claim
+
+Start a claim after the inactivity period:
+
+```powershell
+node scripts/claim.mjs start <vault> <heir-key-file> <payout-address>
+```
+
+Finish the active claim after its challenge period:
+
+```powershell
+node scripts/claim.mjs finish <vault>
+```
+
+A newly signed claim can replace an active claim and restart the challenge window. Anyone holding an unused heir claim signature can submit it until the owner next checks in.
+
+### Owner withdrawal
+
+Schedule a delayed withdrawal:
+
+```powershell
+node scripts/owner.mjs withdraw <vault> <owner-key-file> <to-address> <amount-okb>
+```
+
+Cancel the pending withdrawal:
+
+```powershell
+node scripts/owner.mjs cancel <vault> <owner-key-file>
+```
+
+Execute the pending withdrawal after its challenge period:
+
+```powershell
+node scripts/owner.mjs execute <vault>
+```
+
+### Replace the heir
+
+```powershell
+node scripts/owner.mjs replace-heir <vault> <owner-key-file> <new-heir-key-hash>
+```
+
+The new heir hash must be a 32-byte `0x` value. Heir replacement is blocked while an heir claim is active.
+
+### Mainnet usage limits
+
+The production vault has only been deployed and checked in. The claim and owner transaction scripts have not been used on mainnet. The rehearsal vault was used for the limited mainnet rehearsal described above; withdrawal execution, heir replacement, and active-claim replacement were not run on mainnet.
+
 ## Live precompile probe
 
 The probe reads `X_LAYER_RPC_URL` and `XLAYER_PQC_JS_DIR` from `.env`. It generates ephemeral keys, verifies signatures locally, and checks that both precompiles accept valid signatures and reject altered messages:
@@ -123,4 +213,4 @@ npm run test:live
 
 ## Deployment status
 
-Live precompile verification completed successfully on December 30, 2026. Deployment and rehearsal scripts now exist, but no production deployment or live vault rehearsal has been performed. Deployment should wait for reviewed parameters, an approved rehearsal, a tested runbook, and independent contract review. Never use a real owner or heir secret key in tests.
+Live precompile verification and a limited mainnet rehearsal completed in December 2026. The production vault was deployed and checked in, but it has not been exercised with claim or owner transaction scripts. Independent contract review and broader mainnet coverage remain. Never use a real owner or heir secret key in tests.

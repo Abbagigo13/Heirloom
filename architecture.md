@@ -14,7 +14,7 @@ Heir PQ key ─── signs SLH-DSA claim digest ────┘
        X Layer ML-DSA precompile     X Layer SLH-DSA precompile
 ```
 
-The off-chain signer is `scripts/pq-signer.mjs`; it imports the pinned SDK from a local checkout. The live probe is `scripts/probe-precompiles.mjs`. There is no UI, automated relayer, or deployment automation in the current repository.
+The off-chain signer is `scripts/pq-signer.mjs`; it imports the pinned SDK from a local checkout. The live probe is `scripts/probe-precompiles.mjs`. Operator scripts support check-in, claim, withdrawal, and heir actions. A marketing site and browser-only dashboard simulation exist, but the dashboard has no wallet or RPC integration. Deployment and rehearsal scripts exist; there is no automated relayer.
 
 ## Contract deployment and state
 
@@ -35,7 +35,7 @@ Tracked state includes the heir hash, last check-in, epoch, active claim, pendin
 2. **Check-in:** a relayer submits the owner's ML-DSA public key, signature, and nonce. A valid check-in updates `lastCheckIn`, increments the epoch, and cancels an active claim.
 3. **Heir update:** the owner signs a digest binding the new heir key hash; updates are blocked during a claim.
 4. **Owner withdrawal:** a signed withdrawal fixes recipient and amount and creates one pending withdrawal. Anyone may execute it after `challengePeriod`; a fresh owner signature can cancel it.
-5. **Claim start:** after inactivity, the heir submits the public key and a signature binding chain, vault, claim ID, payout, and epoch. Starting a valid claim cancels any pending owner withdrawal.
+5. **Claim start:** after inactivity, the heir submits the public key and a signature binding chain, vault, claim ID, payout, and epoch. Starting a valid claim cancels any pending owner withdrawal. A newly signed claim may replace an active claim, cancelling the old claim and restarting the challenge window.
 6. **Claim completion:** after `challengePeriod`, anyone may complete the matching claim. The contract transfers its full remaining balance to the signed payout address.
 
 ## Signature and precompile boundary
@@ -54,5 +54,5 @@ The ordering differs between the two schemes. Contract verification checks the e
 - The contract has no ECDSA owner/admin route, upgrade, pause, or proxy.
 - Relayers are untrusted and may submit signed operations, but cannot change signed parameters.
 - An immutable deployment minimizes admin compromise but prevents code fixes and key recovery.
-- No token integration, UI, automated relayer, multiple heirs, or mainnet deployment procedure exists yet.
+- No token integration, automated relayer, multiple heirs, or production-ready operational runbook exists yet. A production vault and limited mainnet rehearsal exist, but withdrawal execution, heir replacement, and active-claim replacement have not been run on mainnet.
 - This architecture does not protect the chain, bridge, sequencer, RPC, EOA transaction signing, or funds outside the vault.

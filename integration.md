@@ -11,7 +11,7 @@ Target chain: X Layer mainnet, chain ID `196`.
 
 The owner digest and SLH-DSA claim digest are 32 bytes. Expected output is one 32-byte word: integer `1` means valid, `0` means invalid. The contract fails closed on call failure, empty output, wrong output length, or any value other than `1`.
 
-Run `scripts/probe-precompiles.mjs` with `X_LAYER_RPC_URL` before deployment. It first verifies the endpoint's chain ID, then makes valid and altered-message calls for each scheme. The probe completed successfully on December 30, 2026 against `https://rpc.xlayer.tech` at chain ID `196`, block range `79892695`–`79892709`: both schemes accepted valid signatures and rejected altered messages.
+Run `scripts/probe-precompiles.mjs` with `X_LAYER_RPC_URL` before deployment and repeat it after SDK or precompile changes. It first verifies the endpoint's chain ID, then makes valid and altered-message calls for each scheme. The probe completed successfully on December 30, 2026 against `https://rpc.xlayer.tech` at chain ID `196`, block range `79892695`–`79892709`: both schemes accepted valid signatures and rejected altered messages.
 
 ## Pinned JavaScript SDK
 
@@ -34,4 +34,15 @@ The current contract holds native currency only. ERC-20/stablecoin support is fu
 
 ## Deployment
 
-Hardhat includes an X Layer network entry. `scripts/deploy-vault.mjs` provides a parameterized deployment path, and `scripts/rehearse-vault.mjs` provides a gated real-signature lifecycle rehearsal. No production deployment or live vault rehearsal has been performed. Never deploy based solely on a successful local mock test; require live precompile probe results, tested constructor parameters, an approved rehearsal, and independent review first.
+Hardhat includes an X Layer network entry. `scripts/deploy-vault.mjs` provides a parameterized deployment path, and `scripts/rehearse-vault.mjs` provides a gated real-signature lifecycle rehearsal.
+
+- Production vault: `0x35565436AFeF372f11e8f8ad9718038FD0d596aa`
+- Production deploy transaction: `0x85ec91ffcdbe534ffb4a83e74af7c3d0a942355573427361a8310a339f002c43`
+- Production check-in transaction: `0x4f6623847c34e9e0766f1e27c5e45bd96659270e6e02c09726734a8f150df1c9`
+- The production vault has only been deployed and checked in. `claim.mjs` and the transaction commands in `owner.mjs` have not been used on mainnet.
+- Rehearsal vault: `0x24015Cc5F16e4e913DE62b7023d07a986C4891C0`
+- Mainnet rehearsal covered deploy, deposit, check-in, withdrawal scheduling and cancellation, claim start, claim cancellation by check-in, and second-claim completion.
+- Mainnet rehearsal did not cover withdrawal execution, heir replacement, or active-claim replacement.
+- One bad owner signature and one bad heir signature were rejected in read-only calls on the rehearsal vault.
+
+The contract has not received an independent security audit. Never treat a successful local mock test or the limited rehearsal as production approval.
