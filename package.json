@@ -11,7 +11,7 @@
     "test:live": "hardhat test --network xlayer test/HeirloomVault.live.test.js"
   },
   "devDependencies": {
-    "@nomicfoundation/hardhat-toolbox": "^7.0.0",
+    "@nomicfoundation/hardhat-toolbox": "^6.1.2",
     "hardhat": "^2.30.0",
     "solc": "0.8.28"
   }

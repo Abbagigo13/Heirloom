@@ -6,3 +6,4 @@ coverage/
 .heirloom-keys/
 .env
 .env.local
+vendor/

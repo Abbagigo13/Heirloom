@@ -1,5 +1,5 @@
 const { expect } = require("chai");
-const { ethers } = require("hardhat");
+const { ethers, network } = require("hardhat");
 const { time } = require("@nomicfoundation/hardhat-toolbox/network-helpers");
 
 describe("HeirloomVault", function () {
@@ -196,6 +196,28 @@ describe("HeirloomVault", function () {
     expect(await ethers.provider.getBalance(await vault.getAddress())).to.equal(0);
   });
 
+  it("lets the heir replace a claim whose payout address rejects payment", async function () {
+    const fixture = await deployFixture();
+    const { vault, heir, stranger, heirKey, heirSignature } = fixture;
+    const amount = ethers.parseEther("1");
+
+    // Turn an address into a contract that always reverts.
+    await network.provider.send("hardhat_setCode", [stranger.address, "0x60006000fd"]);
+    await vault.deposit({ value: amount });
+    await time.increase(91 * 24 * 60 * 60);
+    await vault.startClaim(1, stranger.address, heirKey, heirSignature);
+    await time.increase(31 * 24 * 60 * 60);
+    await expect(vault.claim(1)).to.be.revertedWithCustomError(vault, "TransferFailed");
+
+    await expect(vault.startClaim(2, heir.address, heirKey, heirSignature))
+      .to.emit(vault, "ClaimCancelled").withArgs(1);
+    await expect(vault.claim(2))
+      .to.be.revertedWithCustomError(vault, "ChallengeWindowActive");
+
+    await time.increase(31 * 24 * 60 * 60);
+    await expect(vault.claim(2)).to.changeEtherBalance(heir, amount);
+  });
+
   it("rejects a consumed claim ID", async function () {
     const fixture = await deployFixture();
     await fixture.vault.deposit({ value: ethers.parseEther("1") });
@@ -215,7 +237,7 @@ describe("HeirloomVault", function () {
         fixture.heirKey,
         fixture.heirSignature
       )
-    ).to.be.revertedWithCustomError(fixture.vault, "ClaimAlreadyActive");
+    ).to.be.revertedWithCustomError(fixture.vault, "ClaimReplay");
 
     await time.increase(31 * 24 * 60 * 60);
     await fixture.vault.claim(7);

@@ -229,7 +229,6 @@ contract HeirloomVault {
         bytes calldata heirPublicKey,
         bytes calldata heirSignature
     ) external {
-        if (activeClaim.active) revert ClaimAlreadyActive();
         if (consumedClaimIds[claimId]) revert ClaimReplay();
         if (payout == address(0)) revert InvalidAmount();
         if (uint64(block.timestamp) < lastCheckIn + inactivityPeriod) revert VaultInactive();
@@ -253,6 +252,11 @@ contract HeirloomVault {
         if (pendingWithdrawal.active) {
             emit WithdrawalCancelled(pendingWithdrawal.nonce);
             delete pendingWithdrawal;
+        }
+        // A newly signed claim replaces the active one, so an unpayable
+        // payout address cannot lock the vault. The challenge window restarts.
+        if (activeClaim.active) {
+            emit ClaimCancelled(activeClaim.claimId);
         }
         activeClaim = Claim({
             active: true,

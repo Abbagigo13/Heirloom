@@ -138,7 +138,7 @@ function hash(types, values) {
 
 export async function loadPqSdk() {
   const sdkDir = resolve(
-    process.env.XLAYER_PQC_JS_DIR ??
+    process.env.XLAYER_PQC_JS_DIR ||
       resolve(scriptDir, "../vendor/xlayer-sdk/pqc/js")
   );
   const actualCommit = execFileSync(
