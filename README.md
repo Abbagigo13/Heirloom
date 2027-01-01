@@ -7,12 +7,18 @@ no pause switch — not even an ECDSA one.
 | | |
 | --- | --- |
 | Live site | <https://heirloom-swart.vercel.app> |
-| Read-only mainnet view | <https://heirloom-swart.vercel.app/live.html> |
+| Live vault (connect wallet, real OKB deposits) | <https://heirloom-swart.vercel.app/live.html> |
+| Simulation dashboard (browser only) | <https://heirloom-swart.vercel.app/app.html> |
 | X / Twitter | <https://x.com/0Xheirloom> |
 | Repository | <https://github.com/Abbagigo13/Heirloom> |
 | Event | OKX X Layer × Pump.fun Post-Quantum Season hackathon (Dec 30, 2026 – Jan 6, 2027) |
 
-![The live vault page reading the mainnet vault at block 80,029,243](docs/live.png)
+![The live vault page reading the mainnet vault on X Layer](docs/live.png)
+
+![The wallet picker on the live vault page, with installed browser wallets listed first](docs/wallet-modal.png)
+
+The wallet-picker screenshot was captured with a local test harness that injects mock browser
+wallets; no transaction was sent for it.
 
 ## What it does
 
@@ -65,6 +71,28 @@ Not yet run on mainnet: withdrawal execution, heir replacement, active-claim rep
 contract source is not verified on the OKX explorer yet; `npm run verify` is the fastest way to
 confirm the deployed bytecode behaves as described.
 
+## Simulation vs live
+
+| Page | What it is | Chain / wallet |
+| --- | --- | --- |
+| `index.html` | Landing page, FAQ, interactive lifecycle lab | None. The lab is illustrative and labelled as a simulation. |
+| `app.html` | Simulation dashboard for the full vault lifecycle | Browser only: no wallet, no RPC, no real transactions. Every activity row carries a `Simulated` chip and the page shows a "Simulation · no chain" badge. |
+| `live.html` | Live vault: reads the deployed mainnet vault and deposits real OKB into it | X Layer mainnet (chain ID 196). Reads need no wallet; deposits use a browser wallet. Every transaction row and the status feed carry a `Live` marker. |
+
+The live page discovers installed browser wallets through EIP-6963 (OKX Wallet, Rabby, SubWallet,
+Phantom, MetaMask) plus legacy injected providers, lists installed wallets first, and offers
+install links for the rest. On connect it checks the network, switches to X Layer (chain ID 196) or
+asks the wallet to add it, then sends a plain payable `deposit()` transaction of native OKB from the
+user's own wallet. The page never sees keys or seed phrases. WalletConnect is shown as not available
+in this build, and the picker is desktop-browser only.
+
+What the browser cannot do: check in, withdraw, start a claim or release a claim. Those actions
+require the offline ML-DSA-65 owner key or the SLH-DSA heir key and stay CLI-only
+(`scripts/check-in.mjs`, `owner.mjs`, `claim.mjs`). A deposit is a real, irreversible transfer to a
+contract that has not been independently audited; only the owner key can withdraw it. The live
+activity list combines `Deposited` logs from the last 1,800 blocks, deposits sent from this browser
+(cached locally), and the default vault's deploy and check-in transactions fetched by hash.
+
 ## Verify in 60 seconds
 
 Read-only. Nothing below signs or submits a transaction.
@@ -101,8 +129,11 @@ Not done yet, and not claimed:
 
 - The contract has **not** been independently audited. Do not deposit valuable assets.
 - Owner signing is CLI-only (`scripts/check-in.mjs`, `owner.mjs`, `claim.mjs`), with plaintext
-  key files (`0600`) and no wallet or browser signing.
-- The web dashboard (`app.html`) is a simulation. The live page (`live.html`) is read-only.
+  key files (`0600`). The browser wallet on `live.html` is used only to send plain OKB deposits; it
+  cannot check in, withdraw, start a claim or release a claim.
+- The simulation dashboard (`app.html`) is browser-only and marks every action `Simulated`. The
+  live page (`live.html`) reads the mainnet vault and lets a visitor deposit real OKB with a browser
+  wallet into an unaudited contract that only the offline owner key can withdraw from.
 - Native OKB only, one heir, no ERC-20 support yet.
 - The owner key hash is immutable, so the owner cannot rotate their post-quantum key.
 - Anything outside the vault stays classical: the owner's gas wallet, X Layer, the bridge, and
@@ -116,6 +147,7 @@ Not done yet, and not claimed:
 | --- | --- | --- |
 | Contract tests (mock precompiles) | `npm test` | 18 passing, 1 pending live test |
 | PQ signer tests (real signatures, pinned SDK) | `npm run test:pq` | 3 passing |
+| Wallet helper unit tests (`web/wallet-core.js`) | `npm run test:web` | 12 passing |
 | Mainnet verifier | `npm run verify` | 71/71, or 72/72 with SDK probe |
 | Live contract rehearsal | `npm run test:live` | needs funded test keys; skipped by default |
 
@@ -135,6 +167,7 @@ Run `npm test` and `XLAYER_PQC_JS_DIR=… npm run test:pq` locally before pushin
   including its self-criticism, kept for transparency.
 - [Demo script](docs/demo-script.md): shot list for a 2–3 minute video.
 - [Web prototype notes](web/README.md) and [coding-agent guidance](agents.md).
+- [Wallet picker screenshot](docs/wallet-modal.png) and [live vault screenshot](docs/live.png).
 
 ## Deploy your own
 

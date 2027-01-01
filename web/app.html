@@ -41,14 +41,14 @@
       </a>
       <div class="workspace-card">
         <span class="workspace-icon">H</span>
-        <div><strong>Demo workspace</strong><small>Local browser only</small></div>
+        <div><strong>Simulation workspace</strong><small>Browser only · no chain</small></div>
         <span class="status-dot"></span>
       </div>
       <nav class="side-nav" aria-label="Primary">
         <p>Workspace</p>
         <a href="#overview" data-view="overview" class="is-active" aria-current="page"><svg><use href="#i-grid"/></svg>Overview</a>
         <a href="#vault" data-view="vault"><svg><use href="#i-vault"/></svg>Vault</a>
-        <a href="live.html"><svg><use href="#i-external"/></svg>Live vault (read-only)</a>
+        <a href="live.html"><svg><use href="#i-external"/></svg>Live vault (real deposits)</a>
         <a href="#heir" data-view="heir"><svg><use href="#i-key"/></svg>Heir</a>
         <a href="#activity" data-view="activity"><svg><use href="#i-activity"/></svg>Activity</a>
         <p>Preferences</p>
@@ -56,7 +56,7 @@
       </nav>
       <div class="sidebar-footer">
         <div class="sidebar-security"><svg><use href="#i-shield"/></svg><div><strong>Hardened mode</strong><span>No ECDSA admin path</span></div></div>
-        <a class="sidebar-user" href="#settings"><span class="avatar">OW</span><div><strong>Owner</strong><small>Demo identity</small></div><svg><use href="#i-settings"/></svg></a>
+        <a class="sidebar-user" href="#settings"><span class="avatar">OW</span><div><strong>Owner</strong><small>Simulation identity</small></div><svg><use href="#i-settings"/></svg></a>
       </div>
     </aside>
 
@@ -67,22 +67,22 @@
           <div><span>Workspace</span><strong id="page-title">Overview</strong></div>
         </div>
         <div class="topbar-actions">
-          <span class="demo-badge"><span></span>Demo mode</span>
+          <span class="demo-badge"><span></span>Simulation · no chain</span>
           <a class="icon-button" href="docs.html" aria-label="Open documentation overview" title="Documentation"><svg><use href="#i-external"/></svg></a>
           <div class="notification-wrap">
             <button class="icon-button" id="notification-button" type="button" aria-label="Notifications" aria-expanded="false" aria-controls="notification-panel"><svg><use href="#i-bell"/></svg><i id="notification-dot"></i></button>
             <section class="notification-panel" id="notification-panel" aria-label="Notifications" hidden>
               <div class="notification-head"><strong>Notifications</strong><button id="mark-read" type="button">Mark all read</button></div>
-              <div class="notification-item"><span class="notice-icon"><svg><use href="#i-shield"/></svg></span><div><strong>Demo workspace ready</strong><p>Explore the vault lifecycle without connecting a wallet.</p><small>Just now</small></div></div>
-              <div class="notification-item"><span class="notice-icon"><svg><use href="#i-clock"/></svg></span><div><strong>Live vault viewer available</strong><p>Read-only X Layer data is available from the Live vault (read-only) page. This dashboard remains local.</p><small>Project status</small></div></div>
+              <div class="notification-item"><span class="notice-icon"><svg><use href="#i-shield"/></svg></span><div><strong>Simulation workspace ready</strong><p>Explore the vault lifecycle without connecting a wallet.</p><small>Just now</small></div></div>
+              <div class="notification-item"><span class="notice-icon"><svg><use href="#i-clock"/></svg></span><div><strong>Live vault available</strong><p>Deposit real OKB into the X Layer mainnet vault from the Live vault page. This dashboard stays a local simulation.</p><small>Project status</small></div></div>
             </section>
           </div>
-          <span class="avatar topbar-avatar" aria-label="Owner demo account">OW</span>
+          <span class="avatar topbar-avatar" aria-label="Simulated owner account">OW</span>
         </div>
       </header>
 
       <main id="dashboard-content" class="dashboard-content" tabindex="-1">
-        <div class="demo-notice"><svg><use href="#i-shield"/></svg><p><strong>You're in demo mode.</strong> Changes are stored in this browser. This demo dashboard has no wallet, RPC connection, or real assets.</p><a href="#settings">Manage demo data</a></div>
+        <div class="demo-notice"><svg><use href="#i-shield"/></svg><p><strong>You're in simulation mode.</strong> Every value and transaction here is simulated in this browser only — no wallet, no RPC, no real assets. To connect a wallet and deposit real OKB on X Layer, open the <a class="text-link" href="live.html">Live vault</a>.</p><a href="#settings">Simulation settings</a></div>
 
         <section class="view is-active" id="view-overview" aria-labelledby="overview-title">
           <div class="page-heading">
@@ -91,7 +91,7 @@
           </div>
           <div class="stats-grid">
             <article class="stat-card"><div class="stat-top"><span>Vault status</span><svg><use href="#i-shield"/></svg></div><strong id="overview-status">Protected</strong><small id="overview-status-note">Owner is checking in</small></article>
-            <article class="stat-card"><div class="stat-top"><span>Vault balance</span><svg><use href="#i-vault"/></svg></div><strong id="overview-balance">2.40 OKB</strong><small>Native asset · Demo balance</small></article>
+            <article class="stat-card"><div class="stat-top"><span>Vault balance</span><svg><use href="#i-vault"/></svg></div><strong id="overview-balance">2.40 OKB</strong><small>Native asset · Simulated balance</small></article>
             <article class="stat-card"><div class="stat-top"><span>Next check-in</span><svg><use href="#i-clock"/></svg></div><strong id="overview-countdown">90 days</strong><small id="overview-countdown-note">Inactivity window</small></article>
             <article class="stat-card"><div class="stat-top"><span>Registered heir</span><svg><use href="#i-key"/></svg></div><strong id="overview-heir">1 heir</strong><small id="overview-heir-name">Alex Morgan</small></article>
           </div>
@@ -110,7 +110,7 @@
               <div class="panel-actions">
                 <button class="button button-ember" id="lifecycle-primary" type="button">Advance 90 days <svg><use href="#i-arrow"/></svg></button>
                 <button class="button button-outline" id="overview-checkin" type="button" hidden><svg><use href="#i-reset"/></svg>Owner checks in</button>
-                <button class="button button-quiet" id="overview-reset" type="button">Reset demo</button>
+                <button class="button button-quiet" id="overview-reset" type="button">Reset simulation</button>
               </div>
             </article>
             <div class="overview-side">
@@ -126,7 +126,7 @@
 
         <section class="view" id="view-vault" aria-labelledby="vault-title" hidden>
           <div class="page-heading">
-            <div><p class="eyebrow">Vault</p><h1 id="vault-title">Manage protection.</h1><p>Review vault parameters, add demo funds, and schedule owner withdrawals.</p></div>
+            <div><p class="eyebrow">Vault</p><h1 id="vault-title">Manage protection.</h1><p>Review vault parameters, simulate deposits, and schedule owner withdrawals.</p></div>
             <span class="status-badge" id="vault-status">Protected</span>
           </div>
           <div class="vault-grid">
@@ -141,12 +141,12 @@
                 <div><dt>Current epoch</dt><dd id="vault-epoch">1</dd></div>
                 <div><dt>Last check-in</dt><dd id="vault-last-checkin">Day 01</dd></div>
               </dl>
-              <div class="inline-note"><svg><use href="#i-shield"/></svg><p>Demo values only. The live vault page shows real on-chain data.</p></div>
+              <div class="inline-note"><svg><use href="#i-shield"/></svg><p>Simulated values only. The live vault page reads and writes real X Layer mainnet state.</p></div>
             </article>
 
             <article class="panel form-panel">
               <div class="panel-head"><div><p class="eyebrow">Owner action</p><h2>Add funds</h2></div><svg><use href="#i-plus"/></svg></div>
-              <p class="panel-copy">Simulate a native-asset deposit. This updates the local demo balance and activity timeline.</p>
+              <p class="panel-copy">Simulate a native-asset deposit. This updates the local simulated balance and activity timeline only — nothing is sent on-chain.</p>
               <form id="deposit-form" novalidate>
                 <label for="deposit-amount">Amount</label>
                 <div class="input-group"><input id="deposit-amount" name="amount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="0.00" autocomplete="off"><span>OKB</span></div>
@@ -178,7 +178,7 @@
 
         <section class="view" id="view-heir" aria-labelledby="heir-title" hidden>
           <div class="page-heading">
-            <div><p class="eyebrow">Heir</p><h1 id="heir-title">Name the next chapter.</h1><p>Review the registered heir and update the demo commitment when no claim is active.</p></div>
+            <div><p class="eyebrow">Heir</p><h1 id="heir-title">Name the next chapter.</h1><p>Review the registered heir and update the simulated commitment when no claim is active.</p></div>
             <span class="status-badge" id="heir-status">Registered</span>
           </div>
           <div class="heir-grid">
@@ -209,7 +209,7 @@
 
         <section class="view" id="view-activity" aria-labelledby="activity-title" hidden>
           <div class="page-heading">
-            <div><p class="eyebrow">Activity</p><h1 id="activity-title">Every action, recorded.</h1><p>A local audit trail of the demo vault lifecycle and owner actions.</p></div>
+            <div><p class="eyebrow">Activity</p><h1 id="activity-title">Every action, recorded.</h1><p>A local audit trail of the simulated vault lifecycle and owner actions. Nothing in this list happened on-chain.</p></div>
             <button class="button button-outline" id="export-activity" type="button">Export JSON <svg><use href="#i-arrow"/></svg></button>
           </div>
           <article class="panel activity-panel">
@@ -224,13 +224,13 @@
 
         <section class="view" id="view-settings" aria-labelledby="settings-title" hidden>
           <div class="page-heading">
-            <div><p class="eyebrow">Settings</p><h1 id="settings-title">Make the demo yours.</h1><p>Control local preferences and reset the prototype whenever you want.</p></div>
+            <div><p class="eyebrow">Settings</p><h1 id="settings-title">Make the simulation yours.</h1><p>Control local preferences and reset the prototype whenever you want.</p></div>
           </div>
           <div class="settings-grid">
             <article class="panel">
               <div class="panel-head"><div><p class="eyebrow">Preferences</p><h2>Dashboard</h2></div><svg><use href="#i-settings"/></svg></div>
               <form id="preferences-form">
-                <label class="toggle-row"><span><strong>Demo notifications</strong><small>Show local status messages in the notification panel.</small></span><input id="pref-notifications" type="checkbox"><i></i></label>
+                <label class="toggle-row"><span><strong>Simulation notifications</strong><small>Show local status messages in the notification panel.</small></span><input id="pref-notifications" type="checkbox"><i></i></label>
                 <label class="toggle-row"><span><strong>Lifecycle guidance</strong><small>Show explanatory text beneath the vault lifecycle.</small></span><input id="pref-guidance" type="checkbox"><i></i></label>
                 <button class="button button-dark" type="submit">Save preferences</button>
               </form>
@@ -244,20 +244,20 @@
               <a href="https://github.com/Abbagigo13/Heirloom/blob/main/setup.md" target="_blank" rel="noreferrer"><span>Setup guide<small>Scripts and deployed addresses</small></span><svg><use href="#i-external"/></svg></a>
             </article>
             <article class="panel danger-panel">
-              <div class="panel-head"><div><p class="eyebrow">Demo data</p><h2>Reset workspace</h2></div><svg><use href="#i-reset"/></svg></div>
+              <div class="panel-head"><div><p class="eyebrow">Simulation data</p><h2>Reset workspace</h2></div><svg><use href="#i-reset"/></svg></div>
               <p class="panel-copy">Restore the original sample vault, heir, balance, and activity history. This only affects this browser.</p>
-              <button class="button button-danger" id="settings-reset" type="button">Reset all demo data</button>
+              <button class="button button-danger" id="settings-reset" type="button">Reset all simulation data</button>
             </article>
             <article class="panel boundary-panel">
-              <div class="panel-head"><div><p class="eyebrow">Demo dashboard boundary</p><h2>Local simulation only</h2></div><svg><use href="#i-shield"/></svg></div>
+              <div class="panel-head"><div><p class="eyebrow">Simulation boundary</p><h2>Local simulation only</h2></div><svg><use href="#i-shield"/></svg></div>
               <ul class="check-list"><li>No wallet connection</li><li>No RPC or contract reads in this dashboard</li><li>No signature generation</li><li>No real transaction submission</li></ul>
-              <p class="panel-copy">The separate <a class="text-link" href="live.html">Live vault (read-only)</a> page uses a public RPC for read-only contract calls. This dashboard remains a browser-only simulation.</p>
+              <p class="panel-copy">The separate <a class="text-link" href="live.html">Live vault</a> page connects to a browser wallet and the X Layer public RPC to read the deployed vault and send real OKB deposits. This dashboard remains a browser-only simulation.</p>
             </article>
           </div>
         </section>
       </main>
       <footer class="app-footer">
-        <div><span>© 2026 Heirloom contributors</span><nav aria-label="Footer"><a href="live.html">Live vault (read-only)</a><a href="docs.html">Documentation</a><a href="https://github.com/Abbagigo13/Heirloom" target="_blank" rel="noreferrer">GitHub ↗</a><a href="https://x.com/0Xheirloom" target="_blank" rel="noreferrer">X / @0Xheirloom ↗</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="copyright.html">Copyright</a></nav></div>
+        <div><span>© 2026 Heirloom contributors</span><nav aria-label="Footer"><a href="live.html">Live vault (real deposits)</a><a href="docs.html">Documentation</a><a href="https://github.com/Abbagigo13/Heirloom" target="_blank" rel="noreferrer">GitHub ↗</a><a href="https://x.com/0Xheirloom" target="_blank" rel="noreferrer">X / @0Xheirloom ↗</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="copyright.html">Copyright</a></nav></div>
       </footer>
     </div>
   </div>

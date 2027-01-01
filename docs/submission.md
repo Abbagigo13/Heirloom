@@ -10,7 +10,8 @@ registration form.
 | Project | Heirloom — post-quantum digital asset inheritance vault on X Layer |
 | Repository | <https://github.com/Abbagigo13/Heirloom> |
 | Live site | <https://heirloom-swart.vercel.app> |
-| Read-only mainnet view | <https://heirloom-swart.vercel.app/live.html> |
+| Live vault (connect wallet, real OKB deposits) | <https://heirloom-swart.vercel.app/live.html> |
+| Simulation dashboard (browser only) | <https://heirloom-swart.vercel.app/app.html> |
 | X / Twitter | <https://x.com/0Xheirloom> |
 | Mainnet vault | `0x35565436AFeF372f11e8f8ad9718038FD0d596aa` (chain ID 196) |
 
@@ -49,10 +50,12 @@ engaged; the contract has not been independently audited.
 - **Channel customers: wallets, custodians and estate-planning services** that want an inheritance
   feature without designing and auditing post-quantum verification themselves.
 
-The honest limit: today the only way to use a vault is the CLI scripts in this repository, so the
-current addressable user is technical. The web dashboard is a simulation and the live page is
-read-only. Broader usability (wallet integration, multi-asset support) is the next product step,
-not a current claim.
+The honest limit: a visitor can now connect a browser wallet on the live page and deposit real OKB
+into the mainnet vault, but the rest of the lifecycle — check-in, withdrawal scheduling and
+execution, claims and heir changes — still requires the CLI scripts and offline post-quantum keys,
+so the current addressable owner is technical. The simulation dashboard is browser-only and tags
+every action `Simulated`. Broader usability (wallet-native post-quantum signing, multi-asset
+support) is the next product step, not a current claim.
 
 ## Business model
 
@@ -136,20 +139,30 @@ Run `npm ci && npm run verify` to re-check all of the above from chain data in u
 | Dec 31, 09:50 | Mainnet vault deployed and checked in with a real ML-DSA-65 signature |
 | Dec 31, ~09:30 – 10:00 | Mainnet rehearsal of the full lifecycle (table above); locked-claim fix deployed |
 | Dec 31, 10:38 – 19:54 | Read-only live vault page; heir chooses payout address at claim time |
-| Jan 1 | `npm run verify`, nine negative contract tests, documentation restructure |
+| Jan 1 | `npm run verify`, nine negative contract tests, documentation restructure; live wallet connection on the live page (EIP-6963 picker, X Layer switch/add, real OKB `deposit()`), simulation/live tagging across the site, wallet unit tests |
 
 ## Demo and verification
 
 - Live page: <https://heirloom-swart.vercel.app/live.html> reads the mainnet vault directly from
-  X Layer (no wallet, no keys). It shows the vault identity, balance, last check-in, epoch and the
-  date a claim could start.
+  X Layer and shows the vault identity, balance, last check-in, epoch and the date a claim could
+  start. Reads need no wallet. A visitor can connect a browser wallet (OKX Wallet, Rabby,
+  SubWallet, Phantom or MetaMask through EIP-6963), switch to or add X Layer (chain ID 196), and
+  send a real OKB `deposit()` transaction signed in their own wallet; the page never sees keys.
+  Every on-chain row and the status feed are tagged `Live`, and the wallet picker lists installed
+  wallets first (screenshot: [wallet-modal.png](wallet-modal.png); live page: [live.png](live.png)).
+- Simulation dashboard: <https://heirloom-swart.vercel.app/app.html> is a browser-only simulation
+  with no wallet or RPC; its header reads `Simulation · no chain` and every activity row carries a
+  `Simulated` chip.
 - Verifier: `npm run verify` (71/71 checks; 72/72 with the pinned SDK and the live precompile probe).
 - Video script: [demo-script.md](demo-script.md).
 
 ## Known limitations (disclosed, not hidden)
 
 - Not independently audited. Do not deposit valuable assets.
-- CLI-only signing with plaintext key files (mode 0600); no wallet or browser signing.
+- Post-quantum signing is CLI-only with plaintext key files (mode 0600). The browser wallet on the
+  live page can only send plain OKB deposits; check-in, withdrawal, claim and release still need
+  the CLI and offline keys, and the browser wallet integration is desktop-only (WalletConnect is
+  shown as not available in this build).
 - Native OKB only, one heir, no ERC-20 support; no key rotation for the owner.
 - Withdrawal execution, heir replacement and active-claim replacement have not been run on
   mainnet; they are covered by mock-backed unit tests only.

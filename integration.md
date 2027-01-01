@@ -25,7 +25,7 @@ The package is ESM and is consumed from a local checkout. The signer checks the 
 
 - **Relayer:** optional; anyone may submit a correctly signed operation. The signed digest, not `msg.sender`, establishes authority.
 - **OKX Wallet PQ features:** optional and not a dependency. Research reported incomplete availability; verify current public support before planning around it.
-- **Web UI:** landing page and demo dashboard implemented. No wallet or RPC integration exists yet. A future live UI must never expose or store secret keys in a server-side component and should make chain, vault, payout, delay, and signature intent explicit.
+- **Web UI:** landing page, browser-only simulation dashboard (`app.html`), and live vault page (`live.html`) implemented. The live page reads X Layer through a public RPC (`https://rpc.xlayer.tech`) and integrates browser wallets through EIP-6963 (OKX Wallet, Rabby, SubWallet, Phantom, MetaMask) with `wallet_switchEthereumChain` / `wallet_addEthereumChain` for chain ID 196. The browser only sends plain payable `deposit()` transactions; check-in, withdrawal, claim, and heir actions still require the CLI scripts and offline post-quantum keys. No secret key is exposed to or stored in a server-side component, and the UI spells out the chain, vault, deposit target, and what the browser cannot do.
 - **Pump.fun:** research found no confirmed integration requirement. Do not invent a dependency solely from the co-hosted event title.
 
 ## Assets

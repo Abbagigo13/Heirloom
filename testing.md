@@ -1,7 +1,8 @@
 # Testing
 
-Current status: 18 mock-backed contract tests, 3 real PQ signer tests, and 71 read-only on-chain
-checks (72 with the live precompile probe) pass. The contract tests do not prove live
+Current status: 18 mock-backed contract tests, 3 real PQ signer tests, 12 wallet-helper unit tests,
+and 71 read-only on-chain checks (72 with the live precompile probe) pass. A 20-check headless
+browser run of the live wallet flow passed against a mock EIP-6963 provider (see below). The contract tests do not prove live
 cryptographic verification; the probe and the mainnet rehearsal do.
 
 ## Test layers
@@ -14,6 +15,7 @@ cryptographic verification; the probe and the mainnet rehearsal do.
 | Mainnet verifier | `npm run verify` | Chain ID, both vaults' code and parameters, deploy receipt, decoded ML-DSA-65 and SLH-DSA public keys in mainnet calldata, eight rehearsal transactions, payout amount | A security audit; does not submit transactions |
 | Live precompile probe | `npm run verify` with `XLAYER_PQC_JS_DIR` set (or `node scripts/probe-precompiles.mjs`) | Mainnet chain ID, valid signature accepted, altered message rejected for both precompiles | Contract deployment, vault lifecycle, or full production readiness |
 | Live contract rehearsal | `npm run test:live` | Deployed vault lifecycle with real ML-DSA/SLH-DSA signatures, transaction receipts, gas, and calldata evidence | Production readiness or security audit |
+| Web wallet helpers | `npm run test:web` | `web/wallet-core.js`: installed-wallet ordering, EIP-6963 and legacy deduplication, legacy provider priority, chain ID parsing, unknown-chain detection | Browser rendering, wallet extensions, or real transactions |
 
 ## Mock boundary
 
@@ -95,6 +97,38 @@ in `owner.mjs` have not been used on mainnet.
 - Owner withdrawal delay, signed cancellation, balance check, and heir-claim supersession.
 - Heir changes frozen while a claim is active.
 - Replacement of an active claim whose payout address rejects payment.
+
+## Live wallet page (browser checks)
+
+`web/live.html` was exercised on January 1, 2027 with headless Chromium (Playwright) against a
+local static server. The test harness injected mock EIP-6963 wallets and a mock EIP-1193 provider,
+so no real transaction was sent and no key was involved. All 20 checks passed:
+
+- mainnet reads (no wallet): the default vault loaded from `https://rpc.xlayer.tech`, the activity
+  list showed the deploy transaction (block 79,941,436) and the check-in transaction
+  (block 79,941,595), each tagged `Live`;
+- wallet picker: installed wallets listed first in catalog order (OKX Wallet, Rabby Wallet,
+  SubWallet, Phantom), MetaMask listed under "Not detected. Install to use it", WalletConnect
+  shown as not available, footer naming X Layer mainnet;
+- connect: wallet name, address `0xf9b1…9f7d`, network `X Layer mainnet · chain ID 196`, and the
+  live OKB balance read from the public RPC;
+- deposit: `eth_sendTransaction` went to the vault `0x3556…96aa` with value `0x38d7ea4c68000`
+  (0.001 OKB) and calldata `0xd0e30db0` (`deposit()`); the mocked receipt produced
+  "Confirmed in block …", an explorer link to the transaction hash, and the merged activity list
+  picked up the local deposit;
+- reconnect: a reload silently restored the saved wallet choice; disconnecting cleared it;
+- wrong network: a wallet on chain ID 1 was flagged, deposit stayed disabled, and the switch
+  button called `wallet_switchEthereumChain` with `0xc4` before enabling deposits;
+- rejection: a `4001` refusal kept the picker open with "Request rejected in your wallet.";
+  Escape closed it;
+- empty state: with no wallet installed, the picker explained how to install one and listed all
+  six catalog entries.
+
+Public RPC limits observed while building the feed: `rpc.xlayer.tech` rejects `eth_getLogs` ranges
+wider than 100 blocks and returns `-32016 over rate limit` under heavier parallel load. The page
+therefore scans the last 1,800 blocks in 100-block chunks with two workers and retries, and says
+so in the activity footnote if chunks fail. `npm run test:web` covers the pure discovery logic;
+the browser run is a local verification, not part of `npm test`.
 
 ## Remaining test gaps
 

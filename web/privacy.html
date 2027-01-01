@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#f2efe8">
-  <meta name="description" content="Heirloom privacy policy for the experimental landing page and demo dashboard.">
+  <meta name="description" content="Heirloom privacy policy for the landing page, simulation dashboard, and live wallet page.">
   <title>Privacy — Heirloom</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -26,7 +26,7 @@
       <div class="page-hero">
         <p class="eyebrow">Trust / Privacy</p>
         <h1>Privacy,<br><em>without fine print.</em></h1>
-        <p>This policy describes the current Heirloom website and browser-only demo dashboard. The vault contract is deployed on X Layer mainnet, but this policy does not describe a production custody service.</p>
+        <p>This policy describes the current Heirloom website, browser-only simulation dashboard, and live vault page. The vault contract is deployed on X Layer mainnet, but this policy does not describe a production custody service.</p>
       </div>
       <div class="legal-layout">
         <nav class="legal-nav" aria-label="Privacy sections">
@@ -43,25 +43,26 @@
           <p class="legal-meta">Effective date: December 30, 2026</p>
           <section id="summary">
             <h2>Summary</h2>
-            <p>The demo dashboard does not require an account, connect a wallet, use an RPC connection, submit real transactions, or send demo activity to a backend. It is a browser-only simulation that stores sample vault state in your browser's local storage so the prototype can remember your changes. The separate live vault page makes read-only JSON-RPC requests to X Layer and does not use a wallet, keys, signatures, or transactions. The site does not use analytics or advertising cookies.</p>
+            <p>The simulation dashboard does not require an account, connect a wallet, use an RPC connection, submit real transactions, or send activity to a backend. It is a browser-only simulation that stores sample vault state in your browser's local storage so the prototype can remember your changes. The separate live vault page reads vault state through public X Layer JSON-RPC and, only when you choose to connect, asks a browser wallet you already have (for example OKX Wallet, Rabby, SubWallet, Phantom, or MetaMask) to share your public address and to approve any OKB deposit in the wallet itself. The page never sees or stores your private keys or seed phrase; the wallet signs locally. The site does not use analytics or advertising cookies.</p>
           </section>
           <section id="local-data">
             <h2>Local browser data</h2>
-            <p>The demo dashboard stores the following under the local-storage key <code>heirloom-dashboard-v1</code>:</p>
+            <p>The simulation dashboard stores the following under the local-storage key <code>heirloom-dashboard-v1</code>:</p>
             <ul>
               <li>Sample vault balance and lifecycle state</li>
               <li>Sample heir name, public-key hash, and payout address</li>
-              <li>Demo activity history and preferences</li>
+              <li>Simulation activity history and preferences</li>
             </ul>
-            <p>This data stays in your browser. It is not transmitted to Heirloom by the dashboard. You can remove it by clearing site data or using “Reset all demo data” in Settings.</p>
+            <p>This data stays in your browser. It is not transmitted to Heirloom by the dashboard. You can remove it by clearing site data or using “Reset all simulation data” in Settings.</p>
+            <p>The live vault page stores two small items in your browser only: the wallet you last connected (<code>heirloom.wallet.connection.v1</code>: wallet name and identifier, no keys or address) so the page can offer to reconnect, and a list of deposits you sent from this browser (<code>heirloom.live.deposits.v1</code>: transaction hash, sender, amount, and block) so they remain visible in the activity list. Disconnecting removes the saved wallet choice. Clearing site data removes both. On-chain deposits are public on X Layer and are not controlled by Heirloom.</p>
           </section>
           <section id="not-collected">
             <h2>What we do not collect</h2>
-            <p>The current prototype does not collect private keys, seed phrases, wallet signatures, identity documents, payment details, or real transaction data. It does not require login credentials and does not sell personal information.</p>
+            <p>The current prototype does not collect private keys, seed phrases, identity documents, payment details, or transaction data on any Heirloom server. Wallet addresses and deposit transactions you submit are public on X Layer mainnet. The site does not require login credentials and does not sell personal information.</p>
           </section>
           <section id="third-parties">
             <h2>Third-party services</h2>
-            <p>The pages load fonts from Google Fonts. When those fonts are requested, Google may receive standard request information such as your IP address and browser metadata. The live vault page sends read-only JSON-RPC requests to <code>https://rpc.xlayer.tech</code>; the RPC operator may process standard request information such as your IP address, browser metadata, and the requested vault address. The site also links to GitHub and X Layer; those services apply their own privacy policies when you visit them.</p>
+            <p>The pages load fonts from Google Fonts. When those fonts are requested, Google may receive standard request information such as your IP address and browser metadata. The live vault page sends read JSON-RPC requests to <code>https://rpc.xlayer.tech</code>; the RPC operator may process standard request information such as your IP address, browser metadata, and the vault address requested. Deposits are submitted through your wallet extension's own network connection and become public on X Layer mainnet once broadcast. The site also links to GitHub, X, and the OKX X Layer explorer; those services apply their own privacy policies when you visit them.</p>
           </section>
           <section id="hosting">
             <h2>Hosting logs</h2>
@@ -69,7 +70,7 @@
           </section>
           <section id="control">
             <h2>Your choices</h2>
-            <p>You can clear local storage at any time, disable notifications in the dashboard, or avoid the demo entirely. Because the prototype has no account system, there is no server-side profile to delete.</p>
+            <p>You can clear local storage at any time, disable notifications in the simulation dashboard, disconnect your wallet on the live vault page, or avoid those pages entirely. Because the prototype has no account system, there is no server-side profile to delete.</p>
           </section>
           <section id="security">
             <h2>Security</h2>
@@ -89,9 +90,9 @@
     <div class="shell">
       <div class="footer-top">
         <a class="brand footer-brand" href="index.html"><svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 35 11.5v17L20 37 5 28.5v-17L20 3Z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M13 14h14M20 14v13M13 20h14" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>heirloom</span></a>
-        <p>Deployed on X Layer mainnet. Limited mainnet rehearsal completed; not independently audited. Do not deposit valuable assets. The dashboard remains a browser-only simulation with no wallet, RPC connection, or real transactions.</p>
+        <p>Deployed on X Layer mainnet. Limited mainnet rehearsal completed; not independently audited. Do not deposit valuable assets. The dashboard remains a browser-only simulation with no wallet, RPC connection, or real transactions; the separate live vault page connects a browser wallet to deposit real OKB on X Layer.</p>
       </div>
-      <div class="footer-links"><a href="index.html">Home</a><a href="docs.html">Documentation</a><a href="app.html">Dashboard</a><a href="https://github.com/Abbagigo13/Heirloom" target="_blank" rel="noreferrer">GitHub ↗</a><a href="https://x.com/0Xheirloom" target="_blank" rel="noreferrer">X / @0Xheirloom ↗</a><a href="terms.html">Terms</a><a href="copyright.html">Copyright</a></div>
+      <div class="footer-links"><a href="index.html">Home</a><a href="docs.html">Documentation</a><a href="app.html">Simulation dashboard</a><a href="live.html">Live vault</a><a href="https://github.com/Abbagigo13/Heirloom" target="_blank" rel="noreferrer">GitHub ↗</a><a href="https://x.com/0Xheirloom" target="_blank" rel="noreferrer">X / @0Xheirloom ↗</a><a href="terms.html">Terms</a><a href="copyright.html">Copyright</a></div>
       <div class="footer-bottom"><span>© 2026 Heirloom contributors</span><span>Built with care. Deploy with caution.</span></div>
     </div>
   </footer>

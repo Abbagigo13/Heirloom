@@ -26,7 +26,7 @@
       <div class="page-hero">
         <p class="eyebrow">Trust / Terms</p>
         <h1>Experimental<br><em>by design.</em></h1>
-        <p>These terms govern use of the Heirloom website, demo dashboard, documentation, and current prototype code. They are not a substitute for legal advice or a production custody agreement.</p>
+        <p>These terms govern use of the Heirloom website, simulation dashboard, live vault page, documentation, and current prototype code. They are not a substitute for legal advice or a production custody agreement.</p>
       </div>
       <div class="legal-layout">
         <nav class="legal-nav" aria-label="Terms sections">
@@ -53,11 +53,11 @@
           </section>
           <section id="no-custody">
             <h2>No custody service</h2>
-            <p>The demo dashboard does not custody assets, connect wallets, generate production signatures, use an RPC connection, or submit real transactions. It is a browser-only simulation, and its actions update local demo state only. The separate live vault page uses a public RPC for read-only contract calls; it does not connect a wallet, handle keys, sign messages, or send transactions. Nothing on the site is an offer to provide custody, inheritance, legal, tax, or financial services.</p>
+            <p>The simulation dashboard does not custody assets, connect wallets, generate production signatures, use an RPC connection, or submit real transactions. It is a browser-only simulation, and its actions update local simulated state only. The separate live vault page uses a public RPC to read the deployed vault and connects a browser wallet you choose so you can submit real OKB deposits to the mainnet contract. Heirloom never takes custody of your keys; your wallet signs every transaction locally. Nothing on the site is an offer to provide custody, inheritance, legal, tax, or financial services.</p>
           </section>
           <section id="responsibility">
             <h2>Your responsibility</h2>
-            <p>You are responsible for evaluating the code, securing your own keys, complying with applicable law, and obtaining independent advice. Never enter real private keys, seed phrases, or sensitive credentials into the prototype. Loss of the owner key prevents owner check-ins and withdrawals, but the heir can still claim after the inactivity and challenge periods. If both owner and heir key material are lost, assets in a deployed vault are inaccessible.</p>
+            <p>You are responsible for evaluating the code, securing your own keys, complying with applicable law, and obtaining independent advice. OKB you deposit through the live vault page is transferred to the mainnet vault contract and can only be moved by the owner's ML-DSA-65 authorisation or, after the inactivity period, by the heir's claim; deposits are not refunded automatically. Deposits are real, irreversible mainnet transactions, so deposit only small amounts you are willing to leave in the contract. Never enter real private keys, seed phrases, or sensitive credentials into the prototype. Loss of the owner key prevents owner check-ins and withdrawals, but the heir can still claim after the inactivity and challenge periods. If both owner and heir key material are lost, assets in a deployed vault are inaccessible.</p>
           </section>
           <section id="acceptable-use">
             <h2>Acceptable use</h2>
@@ -98,9 +98,9 @@
     <div class="shell">
       <div class="footer-top">
         <a class="brand footer-brand" href="index.html"><svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 35 11.5v17L20 37 5 28.5v-17L20 3Z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M13 14h14M20 14v13M13 20h14" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>heirloom</span></a>
-        <p>Deployed on X Layer mainnet. Limited mainnet rehearsal completed; not independently audited. Do not deposit valuable assets. The dashboard remains a browser-only simulation with no wallet, RPC connection, or real transactions.</p>
+        <p>Deployed on X Layer mainnet. Limited mainnet rehearsal completed; not independently audited. Do not deposit valuable assets. The dashboard remains a browser-only simulation with no wallet, RPC connection, or real transactions; the separate live vault page connects a browser wallet to deposit real OKB on X Layer.</p>
       </div>
-      <div class="footer-links"><a href="index.html">Home</a><a href="docs.html">Documentation</a><a href="app.html">Dashboard</a><a href="https://github.com/Abbagigo13/Heirloom" target="_blank" rel="noreferrer">GitHub ↗</a><a href="https://x.com/0Xheirloom" target="_blank" rel="noreferrer">X / @0Xheirloom ↗</a><a href="privacy.html">Privacy</a><a href="copyright.html">Copyright</a></div>
+      <div class="footer-links"><a href="index.html">Home</a><a href="docs.html">Documentation</a><a href="app.html">Simulation dashboard</a><a href="live.html">Live vault</a><a href="https://github.com/Abbagigo13/Heirloom" target="_blank" rel="noreferrer">GitHub ↗</a><a href="https://x.com/0Xheirloom" target="_blank" rel="noreferrer">X / @0Xheirloom ↗</a><a href="privacy.html">Privacy</a><a href="copyright.html">Copyright</a></div>
       <div class="footer-bottom"><span>© 2026 Heirloom contributors</span><span>Built with care. Deploy with caution.</span></div>
     </div>
   </footer>

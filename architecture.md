@@ -14,7 +14,7 @@ Heir PQ key ─── signs SLH-DSA claim digest ────┘
        X Layer ML-DSA precompile     X Layer SLH-DSA precompile
 ```
 
-The off-chain signer is `scripts/pq-signer.mjs`; it imports the pinned SDK from a local checkout. The live probe is `scripts/probe-precompiles.mjs`. Operator scripts support check-in, claim, withdrawal, and heir actions. A marketing site and browser-only dashboard simulation exist, but the dashboard has no wallet or RPC integration. Deployment and rehearsal scripts exist; there is no automated relayer.
+The off-chain signer is `scripts/pq-signer.mjs`; it imports the pinned SDK from a local checkout. The live probe is `scripts/probe-precompiles.mjs`. Operator scripts support check-in, claim, withdrawal, and heir actions. A marketing site, a browser-only simulation dashboard (`web/app.html`, no wallet or RPC), and a live vault page (`web/live.html`) exist: the live page reads the vault over a public RPC and connects a browser wallet via EIP-6963 to send plain OKB `deposit()` transactions, while every post-quantum action stays in the operator scripts. Deployment and rehearsal scripts exist; there is no automated relayer.
 
 ## Contract deployment and state
 

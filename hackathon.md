@@ -41,8 +41,10 @@ Heirloom is a deployed immutable X Layer vault that combines:
 - A public challenge interval during which an owner check-in can cancel a started claim.
 
 The accurate claim is **a deployed hardened-mode vault with post-quantum signatures and a limited
-mainnet rehearsal**, not an independently audited or fully quantum-safe financial system. The web
-dashboard remains a simulation. Wallet transactions, X Layer infrastructure, bridges, and assets
+mainnet rehearsal**, not an independently audited or fully quantum-safe financial system. The
+simulation dashboard remains a browser-only simulation; the live vault page adds browser-wallet
+deposits (plain OKB transfers into the vault), but check-in, withdrawal, and claims still need the
+CLI and offline post-quantum keys. Wallet transactions, X Layer infrastructure, bridges, and assets
 outside the vault remain classical components.
 
 ## Current deployed state
@@ -88,8 +90,9 @@ in logs. A timed shot list is in [docs/demo-script.md](docs/demo-script.md).
   builder.
 - **Post-quantum integration** — strong: both X Layer mainnet precompiles are load-bearing, with a
   verified rehearsal and a live probe.
-- **Completeness and UX** — mixed: the flow works end to end from the CLI and the live page reads
-  the vault, but there is no wallet or browser signing and the dashboard is a simulation.
+- **Completeness and UX** — mixed: the flow works end to end from the CLI; the live page reads the
+  vault and accepts real OKB deposits from a browser wallet (OKX Wallet, Rabby, SubWallet, Phantom,
+  MetaMask), but post-quantum actions still require CLI signing and the dashboard is a simulation.
 
 ## Delivery priorities and cut lines
 
@@ -106,7 +109,8 @@ in logs. A timed shot list is in [docs/demo-script.md](docs/demo-script.md).
 - No verified evidence of X Layer user demand was found in the research.
 - The MVP's Hardhat lifecycle tests use mock verifiers.
 - The contract has not received an independent security audit.
-- The dashboard is still a browser-only simulation; the live page is read-only.
+- The dashboard is still a browser-only simulation. The live page is live for reads and OKB
+  deposits only; check-in, withdrawal, claim, and heir actions have no browser-wallet signing path.
 - Withdrawal execution, heir replacement, and active-claim replacement have not been run on
   mainnet.
 - No wallet-native SLH-DSA heir flow or audited key-management UX exists yet.

@@ -241,6 +241,7 @@ input:focus { border-color: var(--ember); outline: 2px solid rgba(237,89,55,.15)
 .activity-details { overflow: hidden; color: var(--ink-soft); text-overflow: ellipsis; white-space: nowrap; }
 .activity-day, .activity-status { font: 400 8px var(--mono); }
 .activity-status { width: fit-content; padding: 4px 6px; background: #e9eee3; color: #5d6d50; }
+.sim-chip { display: inline-block; margin-right: 6px; padding: 2px 5px; border: 1px dashed #b3a88f; background: #f1ead9; color: #7d6b45; font: 500 7px var(--mono); letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; vertical-align: 1px; }
 .empty-state { padding: 60px 20px; text-align: center; }
 .empty-state svg { width: 30px; height: 30px; margin: 0 auto 16px; color: #9b9488; }
 .empty-state h3 { margin: 0 0 8px; font-size: 17px; }

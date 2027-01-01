@@ -1,6 +1,6 @@
 const STORAGE_KEY = 'heirloom-dashboard-v1';
 const VIEWS = ['overview', 'vault', 'heir', 'activity', 'settings'];
-// Sample address the demo heir picks when signing a claim. The contract stores no payout address at registration.
+// Sample address the simulated heir picks when signing a claim. The contract stores no payout address at registration.
 const DEMO_PAYOUT = '0x3d2b8a4c7e9f105b6d2a8c4e7f913b5d2a6c8e4f';
 const PAGE_TITLES = { overview: 'Overview', vault: 'Vault', heir: 'Heir', activity: 'Activity', settings: 'Settings' };
 
@@ -26,7 +26,7 @@ function defaultState() {
     activity: [
       { id: 'sample-3', type: 'checkin', title: 'Owner checked in', details: 'Inactivity clock restarted · epoch 1', day: 1, status: 'Completed' },
       { id: 'sample-2', type: 'heir', title: 'Heir registered', details: 'Alex Morgan · SLH-DSA key hash committed', day: 1, status: 'Completed' },
-      { id: 'sample-1', type: 'deposit', title: 'Vault funded', details: '2.40 OKB deposited into the demo vault', day: 1, status: 'Completed' }
+      { id: 'sample-1', type: 'deposit', title: 'Vault funded', details: '2.40 OKB deposited into the simulated vault', day: 1, status: 'Completed' }
     ]
   };
 }
@@ -102,13 +102,13 @@ function askConfirmation({ title, text, confirmLabel = 'Confirm', danger = false
 const activityIcons = { deposit: 'plus', checkin: 'reset', claim: 'key', withdrawal: 'arrow', heir: 'key', system: 'clock' };
 
 function activityMarkup(item) {
-  return `<div class="activity-item"><span class="activity-icon"><svg><use href="#i-${activityIcons[item.type] || 'activity'}"/></svg></span><div class="activity-copy"><strong>${escapeHtml(item.title)}</strong><small>${escapeHtml(item.details)}</small></div><span class="activity-meta">${formatDay(item.day)}</span></div>`;
+  return `<div class="activity-item"><span class="activity-icon"><svg><use href="#i-${activityIcons[item.type] || 'activity'}"/></svg></span><div class="activity-copy"><strong><span class="sim-chip">Simulated</span>${escapeHtml(item.title)}</strong><small>${escapeHtml(item.details)}</small></div><span class="activity-meta">${formatDay(item.day)}</span></div>`;
 }
 
 function renderActivity() {
   $('#overview-activity').innerHTML = state.activity.slice(0, 4).map(activityMarkup).join('');
   const filtered = activityFilter === 'all' ? state.activity : state.activity.filter((item) => item.type === activityFilter);
-  $('#activity-body').innerHTML = filtered.map((item) => `<div class="activity-row" role="row"><div class="activity-event" role="cell"><span class="activity-icon"><svg><use href="#i-${activityIcons[item.type] || 'activity'}"/></svg></span>${escapeHtml(item.title)}</div><div class="activity-details" role="cell">${escapeHtml(item.details)}</div><span class="activity-day" role="cell">${formatDay(item.day)}</span><span class="activity-status" role="cell">${escapeHtml(item.status)}</span></div>`).join('');
+  $('#activity-body').innerHTML = filtered.map((item) => `<div class="activity-row" role="row"><div class="activity-event" role="cell"><span class="activity-icon"><svg><use href="#i-${activityIcons[item.type] || 'activity'}"/></svg></span><span class="sim-chip">Simulated</span>${escapeHtml(item.title)}</div><div class="activity-details" role="cell">${escapeHtml(item.details)}</div><span class="activity-day" role="cell">${formatDay(item.day)}</span><span class="activity-status" role="cell">${escapeHtml(item.status)}</span></div>`).join('');
   $('#activity-count').textContent = `${filtered.length} event${filtered.length === 1 ? '' : 's'}`;
   $('#activity-empty').hidden = filtered.length > 0;
 }
@@ -119,7 +119,7 @@ function render() {
   const statusClass = status.key === 'protected' ? '' : status.key === 'inactive' ? 'warning' : status.key === 'claimed' ? 'ember' : 'neutral';
 
   $('#overview-status').textContent = status.label;
-  $('#overview-status-note').textContent = status.key === 'protected' ? 'Owner is checking in' : status.key === 'inactive' ? 'Heir may start a claim' : status.key === 'claimed' ? 'Challenge window open' : 'Demo payout complete';
+  $('#overview-status-note').textContent = status.key === 'protected' ? 'Owner is checking in' : status.key === 'inactive' ? 'Heir may start a claim' : status.key === 'claimed' ? 'Challenge window open' : 'Simulated payout complete';
   $('#overview-balance').textContent = formatAmount(state.balance);
   $('#overview-countdown').textContent = status.key === 'protected' ? `${remaining} days` : status.key === 'inactive' ? 'Elapsed' : status.key === 'claimed' ? `${Math.max(0, state.claim.startedAt + state.challengeDays - state.day)} days` : 'Complete';
   $('#overview-countdown-note').textContent = status.key === 'claimed' ? 'Challenge remaining' : status.key === 'released' ? 'Lifecycle complete' : 'Inactivity window';
@@ -142,7 +142,7 @@ function render() {
     protected: 'The owner is active. The heir cannot start a claim yet.',
     inactive: 'The inactivity window has elapsed. The heir can start a signed claim, or the owner can check in.',
     claimed: 'A signed heir claim is active. The owner can still cancel it by checking in before the challenge window closes.',
-    released: 'The challenge window closed and the demo balance was released to the signed heir payout address.'
+    released: 'The challenge window closed and the simulated balance was released to the signed heir payout address.'
   };
   $('#lifecycle-help').textContent = help[status.key];
   $('#lifecycle-help').hidden = !state.preferences.guidance;
@@ -154,7 +154,7 @@ function render() {
     protected: ['Keep your vault active', 'Check in before the inactivity window closes to reset the timer.'],
     inactive: ['Choose the next step', 'The heir can begin a claim, or the owner can restore protection with a check-in.'],
     claimed: ['Review the challenge', 'The owner can cancel the claim now. Otherwise, the heir can complete it after 30 days.'],
-    released: ['Start a new story', 'Reset the demo to explore the lifecycle again with a fresh sample vault.']
+    released: ['Start a new story', 'Reset the simulation to explore the lifecycle again with a fresh sample vault.']
   };
   $('#next-action-title').textContent = nextActions[status.key][0];
   $('#next-action-text').textContent = nextActions[status.key][1];
@@ -247,14 +247,14 @@ function closeNotifications() {
 }
 
 async function resetDemo() {
-  const confirmed = await askConfirmation({ title: 'Reset the demo?', text: 'This restores the sample vault, heir, balance, and activity history in this browser.', confirmLabel: 'Reset demo', danger: true });
+  const confirmed = await askConfirmation({ title: 'Reset the simulation?', text: 'This restores the sample vault, heir, balance, and activity history in this browser.', confirmLabel: 'Reset simulation', danger: true });
   if (!confirmed) return;
   state = defaultState();
   activityFilter = 'all';
   $$('[data-filter]').forEach((button) => button.classList.toggle('is-active', button.dataset.filter === 'all'));
   saveState();
   render();
-  toast('Demo reset', 'The sample vault has been restored.');
+  toast('Simulation reset', 'The sample vault has been restored.');
 }
 
 async function handleLifecyclePrimary() {
@@ -288,7 +288,7 @@ async function handleLifecyclePrimary() {
     addActivity('claim', 'Heir payout completed', `Claim #${claimId} · remaining balance released`, 'Completed');
     saveState();
     render();
-    toast('Payout complete', 'The demo vault balance was released to the signed heir address.');
+    toast('Payout complete', 'The simulated vault balance was released to the signed heir address.');
     return;
   }
   await resetDemo();
@@ -322,11 +322,11 @@ $('#deposit-form').addEventListener('submit', (event) => {
   }
   error.textContent = '';
   state.balance = Math.round((state.balance + amount) * 100) / 100;
-  addActivity('deposit', 'Demo deposit', `${formatAmount(amount)} added to the vault`, 'Completed');
+  addActivity('deposit', 'Simulated deposit', `${formatAmount(amount)} added to the simulated vault`, 'Completed');
   saveState();
   render();
   event.target.reset();
-  toast('Deposit simulated', `${formatAmount(amount)} was added to the demo balance.`);
+  toast('Deposit simulated', `${formatAmount(amount)} was added to the simulated balance. Nothing was sent on-chain.`);
 });
 
 $('#withdrawal-form').addEventListener('submit', async (event) => {
@@ -362,25 +362,25 @@ $('#withdrawal-form').addEventListener('submit', async (event) => {
 $('#execute-withdrawal').addEventListener('click', async () => {
   const pending = state.pendingWithdrawal;
   if (!pending || state.claim || state.day < pending.scheduledAt + state.challengeDays) return;
-  const confirmed = await askConfirmation({ title: 'Execute withdrawal?', text: `${formatAmount(pending.amount)} will be sent to ${shortValue(pending.to, 10, 6)} in this demo.`, confirmLabel: 'Execute withdrawal' });
+  const confirmed = await askConfirmation({ title: 'Execute withdrawal?', text: `${formatAmount(pending.amount)} will be sent to ${shortValue(pending.to, 10, 6)} in this simulation.`, confirmLabel: 'Execute withdrawal' });
   if (!confirmed) return;
   state.balance = Math.round((state.balance - pending.amount) * 100) / 100;
   state.pendingWithdrawal = null;
   addActivity('withdrawal', 'Withdrawal completed', `${formatAmount(pending.amount)} sent to ${shortValue(pending.to, 10, 6)}`, 'Completed');
   saveState();
   render();
-  toast('Withdrawal complete', 'The demo balance and activity timeline were updated.');
+  toast('Withdrawal complete', 'The simulated balance and activity timeline were updated.');
 });
 
 $('#cancel-withdrawal').addEventListener('click', async () => {
   if (!state.pendingWithdrawal) return;
-  const confirmed = await askConfirmation({ title: 'Cancel withdrawal?', text: 'The scheduled recipient and amount will be discarded. The funds remain in the demo vault.', confirmLabel: 'Cancel withdrawal', danger: true });
+  const confirmed = await askConfirmation({ title: 'Cancel withdrawal?', text: 'The scheduled recipient and amount will be discarded. The funds remain in the simulated vault.', confirmLabel: 'Cancel withdrawal', danger: true });
   if (!confirmed) return;
   state.pendingWithdrawal = null;
   addActivity('withdrawal', 'Withdrawal cancelled', 'Owner cancelled the pending withdrawal', 'Cancelled');
   saveState();
   render();
-  toast('Withdrawal cancelled', 'The funds remain in the demo vault.');
+  toast('Withdrawal cancelled', 'The funds remain in the simulated vault.');
 });
 
 $('#heir-form').addEventListener('submit', async (event) => {
@@ -403,14 +403,14 @@ $('#heir-form').addEventListener('submit', async (event) => {
     return;
   }
   error.textContent = '';
-  const confirmed = await askConfirmation({ title: 'Replace the heir?', text: `${name} will become the registered demo heir. In production, this requires an owner ML-DSA signature.`, confirmLabel: 'Update heir' });
+  const confirmed = await askConfirmation({ title: 'Replace the heir?', text: `${name} will become the registered simulated heir. In production, this requires an owner ML-DSA signature.`, confirmLabel: 'Update heir' });
   if (!confirmed) return;
   state.heir = { name, keyHash, initials: name.split(/\s+/).map((part) => part[0]).join('').slice(0, 2).toUpperCase() };
   addActivity('heir', 'Heir updated', `${name} · new SLH-DSA key hash committed`, 'Completed');
   saveState();
   render();
   event.target.reset();
-  toast('Heir updated', 'The demo heir key commitment was replaced.');
+  toast('Heir updated', 'The simulated heir key commitment was replaced.');
 });
 
 $('#preferences-form').addEventListener('submit', (event) => {
@@ -433,10 +433,10 @@ $('#export-activity').addEventListener('click', () => {
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = 'heirloom-demo-activity.json';
+  link.download = 'heirloom-simulation-activity.json';
   link.click();
   URL.revokeObjectURL(url);
-  toast('Activity exported', 'The demo activity log was downloaded as JSON.');
+  toast('Activity exported', 'The simulated activity log was downloaded as JSON.');
 });
 
 $('#menu-button').addEventListener('click', () => $('#sidebar').classList.contains('is-open') ? closeMobileNav(true) : openMobileNav());
@@ -449,7 +449,7 @@ $('#notification-button').addEventListener('click', () => {
 $('#mark-read').addEventListener('click', () => {
   $('#notification-dot').hidden = true;
   closeNotifications();
-  toast('Notifications read', 'There are no unread demo notifications.');
+  toast('Notifications read', 'There are no unread simulation notifications.');
 });
 document.addEventListener('click', (event) => {
   if (!event.target.closest('.notification-wrap')) closeNotifications();

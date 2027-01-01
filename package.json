@@ -6,6 +6,7 @@
     "build": "hardhat compile",
     "test": "hardhat test",
     "test:pq": "node --test scripts/pq-signer.test.mjs",
+    "test:web": "node --test scripts/wallet-core.test.mjs",
     "deploy:xlayer": "node scripts/deploy-vault.mjs",
     "rehearse:xlayer": "node scripts/rehearse-vault.mjs",
     "test:live": "hardhat test --network xlayer test/HeirloomVault.live.test.js",
