@@ -37,7 +37,7 @@ Hardhat and the deployment/rehearsal scripts automatically load `.env` from the 
 
 ## Current deployed contracts
 
-### Production vault
+### Mainnet vault
 
 - Address: `0x35565436AFeF372f11e8f8ad9718038FD0d596aa`
 - Chain: X Layer mainnet (`196`)
@@ -47,7 +47,7 @@ Hardhat and the deployment/rehearsal scripts automatically load `.env` from the 
 - Deploy transaction: `0x85ec91ffcdbe534ffb4a83e74af7c3d0a942355573427361a8310a339f002c43`
 - Check-in transaction: `0x4f6623847c34e9e0766f1e27c5e45bd96659270e6e02c09726734a8f150df1c9`
 
-The production vault has only been deployed and checked in. `claim.mjs` and the transaction commands in `owner.mjs` have not been run against this vault on mainnet.
+The mainnet vault has only been deployed and checked in. `claim.mjs` and the transaction commands in `owner.mjs` have not been run against this vault on mainnet.
 
 ### Rehearsal vault
 
@@ -167,7 +167,7 @@ The new heir hash must be a 32-byte `0x` value. Heir replacement is blocked whil
 
 ### Mainnet usage limits
 
-The production vault has only been deployed and checked in. The claim and owner transaction scripts have not been used on mainnet. The rehearsal vault was used for the limited mainnet rehearsal described above; withdrawal execution, heir replacement, and active-claim replacement were not run on mainnet.
+The mainnet vault has only been deployed and checked in. The claim and owner transaction scripts have not been used on mainnet. The rehearsal vault was used for the limited mainnet rehearsal described above; withdrawal execution, heir replacement, and active-claim replacement were not run on mainnet.
 
 ## Live precompile probe
 
@@ -213,4 +213,4 @@ npm run test:live
 
 ## Deployment status
 
-Live precompile verification and a limited mainnet rehearsal completed in December 2026. The production vault was deployed and checked in, but it has not been exercised with claim or owner transaction scripts. Independent contract review and broader mainnet coverage remain. Never use a real owner or heir secret key in tests.
+Live precompile verification and a limited mainnet rehearsal completed in December 2026. The mainnet vault was deployed and checked in, but it has not been exercised with claim or owner transaction scripts. Independent contract review and broader mainnet coverage remain. Never use a real owner or heir secret key in tests.

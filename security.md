@@ -6,10 +6,10 @@ This repository contains a deployed hardened-mode vault, but it is not independe
 
 ## Mainnet evidence and limits
 
-- Production vault: `0x35565436AFeF372f11e8f8ad9718038FD0d596aa`
+- Mainnet vault: `0x35565436AFeF372f11e8f8ad9718038FD0d596aa`
 - Production deploy transaction: `0x85ec91ffcdbe534ffb4a83e74af7c3d0a942355573427361a8310a339f002c43`
 - Production check-in transaction: `0x4f6623847c34e9e0766f1e27c5e45bd96659270e6e02c09726734a8f150df1c9`
-- The production vault has only been deployed and checked in. `claim.mjs` and the transaction commands in `owner.mjs` have not been used on mainnet.
+- The mainnet vault has only been deployed and checked in. `claim.mjs` and the transaction commands in `owner.mjs` have not been used on mainnet.
 - Rehearsal vault: `0x24015Cc5F16e4e913DE62b7023d07a986C4891C0`
 - Mainnet rehearsal covered deploy, deposit, check-in, withdrawal scheduling and cancellation, claim start, claim cancellation by check-in, and second-claim completion.
 - Mainnet rehearsal did not cover withdrawal execution, heir replacement, or active-claim replacement.

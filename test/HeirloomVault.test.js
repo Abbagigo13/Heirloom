@@ -253,4 +253,93 @@ describe("HeirloomVault", function () {
       )
     ).to.be.revertedWithCustomError(fixture.vault, "ClaimReplay");
   });
+
+  describe("negative paths", function () {
+    it("rejects a check-in signed by a key that is not the owner key", async function () {
+      const { vault, ownerSignature } = await deployFixture();
+      const wrongKey = ethers.zeroPadBytes("0x99", 1952);
+      await expect(
+        vault.checkIn(wrongKey, ownerSignature, 1)
+      ).to.be.revertedWithCustomError(vault, "InvalidOwnerSignature");
+    });
+
+    it("rejects a malformed owner key or signature length", async function () {
+      const { vault, ownerKey, ownerSignature } = await deployFixture();
+      await expect(
+        vault.checkIn(ethers.dataSlice(ownerKey, 0, 1951), ownerSignature, 1)
+      ).to.be.revertedWithCustomError(vault, "InvalidOwnerSignature");
+      await expect(
+        vault.checkIn(ownerKey, ethers.dataSlice(ownerSignature, 0, 3308), 1)
+      ).to.be.revertedWithCustomError(vault, "InvalidOwnerSignature");
+    });
+
+    it("rejects a check-in when the ML-DSA precompile returns false", async function () {
+      const fixture = await deployFixture({ mlValid: false });
+      await expect(
+        fixture.vault.checkIn(fixture.ownerKey, fixture.ownerSignature, 1)
+      ).to.be.revertedWithCustomError(fixture.vault, "InvalidOwnerSignature");
+    });
+
+    it("rejects an heir claim before the owner is inactive", async function () {
+      const fixture = await deployFixture();
+      await fixture.vault.deposit({ value: ethers.parseEther("1") });
+      await expect(
+        fixture.vault.startClaim(1, fixture.heir.address, fixture.heirKey, fixture.heirSignature)
+      ).to.be.revertedWithCustomError(fixture.vault, "VaultInactive");
+    });
+
+    it("rejects an heir key that does not match heirKeyHash", async function () {
+      const fixture = await deployFixture();
+      await fixture.vault.deposit({ value: ethers.parseEther("1") });
+      await time.increase(91 * 24 * 60 * 60);
+      const wrongHeirKey = ethers.zeroPadBytes("0x55", 32);
+      await expect(
+        fixture.vault.startClaim(1, fixture.heir.address, wrongHeirKey, fixture.heirSignature)
+      ).to.be.revertedWithCustomError(fixture.vault, "InvalidHeirSignature");
+    });
+
+    it("rejects a claim during the challenge window and with the wrong claim ID", async function () {
+      const fixture = await deployFixture();
+      await fixture.vault.deposit({ value: ethers.parseEther("1") });
+      await time.increase(91 * 24 * 60 * 60);
+      await fixture.vault.startClaim(7, fixture.heir.address, fixture.heirKey, fixture.heirSignature);
+
+      await expect(
+        fixture.vault.claim(7)
+      ).to.be.revertedWithCustomError(fixture.vault, "ChallengeWindowActive");
+      await expect(
+        fixture.vault.claim(8)
+      ).to.be.revertedWithCustomError(fixture.vault, "ClaimReplay");
+    });
+
+    it("rejects an owner withdrawal larger than the vault balance", async function () {
+      const { vault, heir, ownerKey, ownerSignature } = await deployFixture();
+      await vault.deposit({ value: ethers.parseEther("1") });
+      await expect(
+        vault.withdraw(heir.address, ethers.parseEther("2"), ownerKey, ownerSignature, 40)
+      ).to.be.revertedWithCustomError(vault, "InvalidAmount");
+    });
+
+    it("freezes heir changes while a claim is active", async function () {
+      const fixture = await deployFixture();
+      await fixture.vault.deposit({ value: ethers.parseEther("1") });
+      await time.increase(91 * 24 * 60 * 60);
+      await fixture.vault.startClaim(1, fixture.heir.address, fixture.heirKey, fixture.heirSignature);
+      const newHash = ethers.keccak256(ethers.zeroPadBytes("0x77", 32));
+      await expect(
+        fixture.vault.replaceHeir(newHash, fixture.ownerKey, fixture.ownerSignature, 50)
+      ).to.be.revertedWithCustomError(fixture.vault, "ClaimAlreadyActive");
+    });
+
+    it("rejects zero-value deposits and zero-address payouts", async function () {
+      const fixture = await deployFixture();
+      await expect(
+        fixture.vault.deposit({ value: 0 })
+      ).to.be.revertedWithCustomError(fixture.vault, "InvalidAmount");
+      await time.increase(91 * 24 * 60 * 60);
+      await expect(
+        fixture.vault.startClaim(1, ethers.ZeroAddress, fixture.heirKey, fixture.heirSignature)
+      ).to.be.revertedWithCustomError(fixture.vault, "InvalidAmount");
+    });
+  });
 });

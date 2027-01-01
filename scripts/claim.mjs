@@ -12,7 +12,8 @@ const { ethers } = hardhat;
 
 export async function startClaim({ vault, chainId, keyPath, payout }) {
   const [epoch, heirKeyHash] = await Promise.all([vault.epoch(), vault.heirKeyHash()]);
-  const claimId = BigInt(Math.floor(Date.now() / 1000));
+  // Random 64-bit claim ID; a timestamp could collide across heirs or retries.
+  const claimId = ethers.toBigInt(ethers.randomBytes(8));
   const digest = heirClaimDigest({
     chainId,
     vault: await vault.getAddress(),

@@ -54,5 +54,5 @@ The ordering differs between the two schemes. Contract verification checks the e
 - The contract has no ECDSA owner/admin route, upgrade, pause, or proxy.
 - Relayers are untrusted and may submit signed operations, but cannot change signed parameters.
 - An immutable deployment minimizes admin compromise but prevents code fixes and key recovery.
-- No token integration, automated relayer, multiple heirs, or production-ready operational runbook exists yet. A production vault and limited mainnet rehearsal exist, but withdrawal execution, heir replacement, and active-claim replacement have not been run on mainnet.
+- No token integration, automated relayer, multiple heirs, or production-ready operational runbook exists yet. A mainnet vault and limited mainnet rehearsal exist, but withdrawal execution, heir replacement, and active-claim replacement have not been run on mainnet.
 - This architecture does not protect the chain, bridge, sequencer, RPC, EOA transaction signing, or funds outside the vault.

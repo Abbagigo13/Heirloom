@@ -15,8 +15,9 @@ const { ethers } = hardhat;
 
 async function authorize({ vault, chainId, keyPath, action, fields = {} }) {
   const [epoch, ownerKeyHash] = await Promise.all([vault.epoch(), vault.ownerKeyHash()]);
-  // Each owner nonce can be used once. The time in milliseconds is unique enough.
-  const nonce = BigInt(Date.now());
+  // Each owner nonce can be used once. Pick a random 64-bit value rather than a
+  // timestamp, so two scripts started in the same millisecond cannot collide.
+  const nonce = ethers.toBigInt(ethers.randomBytes(8));
   const digest = ownerDigest(action, {
     ...fields,
     chainId,

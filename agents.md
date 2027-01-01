@@ -3,7 +3,7 @@
 ## Project facts
 
 - Heirloom is an experimental post-quantum inheritance vault for X Layer.
-- The current code is a hardened-mode contract, local signer, operator scripts, web prototype, and tests. A production vault has been deployed and checked in, and a limited mainnet rehearsal has completed. Independent security review remains.
+- The current code is a hardened-mode contract, local signer, operator scripts, web prototype, and tests. A mainnet vault has been deployed and checked in, and a limited mainnet rehearsal has completed. Independent security review remains.
 - Treat the README and focused documents as product/research context, but use Solidity and scripts as the source of truth for implemented behavior.
 - Research claims about deadlines, wallet support, demand, precompile activation, or market facts are time-sensitive. Preserve evidence labels and verify before presenting them as current facts.
 

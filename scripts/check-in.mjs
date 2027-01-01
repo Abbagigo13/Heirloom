@@ -11,8 +11,9 @@ const { ethers } = hardhat;
 
 export async function checkIn({ vault, chainId, keyPath }) {
   const [epoch, ownerKeyHash] = await Promise.all([vault.epoch(), vault.ownerKeyHash()]);
-  // Replay protection comes from the epoch; the nonce only has to be signed and sent.
-  const nonce = BigInt(Math.floor(Date.now() / 1000));
+  // Replay protection comes from the epoch; the nonce must be unique per signature.
+  // Use a random 64-bit value so two relayers submitting in the same second cannot collide.
+  const nonce = ethers.toBigInt(ethers.randomBytes(8));
   const digest = ownerDigest("check-in", {
     chainId,
     vault: await vault.getAddress(),
