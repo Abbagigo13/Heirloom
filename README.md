@@ -10,6 +10,7 @@ no pause switch — not even an ECDSA one.
 | Live vault (connect wallet, real OKB deposits) | <https://heirloom-swart.vercel.app/live.html> |
 | Simulation dashboard (browser only) | <https://heirloom-swart.vercel.app/app.html> |
 | X / Twitter | <https://x.com/0Xheirloom> |
+| Demo video (1:29, subtitled, posted on X) | <https://x.com/0Xheirloom/status/2139246241254961252> |
 | Repository | <https://github.com/Abbagigo13/Heirloom> |
 | Event | OKX X Layer × Pump.fun Post-Quantum Season hackathon (Dec 30, 2026 – Jan 6, 2027) |
 
@@ -165,7 +166,10 @@ Run `npm test` and `XLAYER_PQC_JS_DIR=… npm run test:pq` locally before pushin
 - [Product requirements](prd.md) and [hackathon context](hackathon.md).
 - [Research memo](docs/research.md): the December 31 design notes and competitive research,
   including its self-criticism, kept for transparency.
-- [Demo script](docs/demo-script.md): shot list for a 2–3 minute video.
+- [Demo script](docs/demo-script.md): shot list for a 2–3 minute video; the recorded 1:29
+  demo posted in the [X thread](https://x.com/0Xheirloom/status/2139246241254961252) follows it
+  for the live page, the simulation tag and the verify output, and shows the wallet picker
+  without a connected extension.
 - [Web prototype notes](web/README.md) and [coding-agent guidance](agents.md).
 - [Wallet picker screenshot](docs/wallet-modal.png) and [live vault screenshot](docs/live.png).
 

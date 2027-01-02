@@ -1,5 +1,13 @@
 # Demo script — 2 to 3 minute video
 
+> Recorded demo: the 1:29 subtitled video posted at
+> <https://x.com/0Xheirloom/status/2139246241254961252> is the video linked from the
+> submission. It shows the live page, the on-chain transaction rows, the wallet picker (opened
+> in a browser with no wallet extension, so no deposit is performed on camera), the simulation
+> dashboard with its `Simulated` tags, and the real `npm run verify` output (71/71, and 72/72
+> with the live precompile probe). The longer shot list below remains the plan for a full
+> walkthrough that includes a real browser-wallet deposit.
+
 Goal: a judge who has never seen the project should understand the problem, see real
 proof-of-work on X Layer mainnet, and see the post-quantum check reject a forgery — within the
 first 90 seconds. Record at 1080p, browser zoom 110% or more, terminal font at least 16 px.

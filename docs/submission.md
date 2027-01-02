@@ -13,6 +13,7 @@ registration form.
 | Live vault (connect wallet, real OKB deposits) | <https://heirloom-swart.vercel.app/live.html> |
 | Simulation dashboard (browser only) | <https://heirloom-swart.vercel.app/app.html> |
 | X / Twitter | <https://x.com/0Xheirloom> |
+| Demo video (1:29, subtitled, posted on X) | <https://x.com/0Xheirloom/status/2139246241254961252> |
 | Mainnet vault | `0x35565436AFeF372f11e8f8ad9718038FD0d596aa` (chain ID 196) |
 
 ## Overview
